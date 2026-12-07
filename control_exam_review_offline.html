@@ -1,0 +1,3382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自动控制原理 · 期末冲刺复习站（12/16 考纲版）</title>
+  <style>
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-alt: #f0f4fa;
+  --text: #162235;
+  --muted: #52627a;
+  --border: #d7e1ef;
+  --accent: #1d5fd6;
+  --accent-soft: #e8f0fe;
+  --teal: #0b7a6b;
+  --teal-soft: #e3f6f2;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --svg-stroke: #1e2d44;
+  --svg-fill: #ffffff;
+  --shadow: 0 4px 18px rgba(18, 38, 63, 0.06);
+  --radius: 14px;
+}
+
+html[data-theme="dark"] {
+  --bg: #0e1522;
+  --surface: #151f30;
+  --surface-alt: #1b283d;
+  --text: #e6edf7;
+  --muted: #9eb0c9;
+  --border: #2a3a54;
+  --accent: #6aa4ff;
+  --accent-soft: #1a2d4d;
+  --teal: #34d399;
+  --teal-soft: #11352d;
+  --warn: #fbbf24;
+  --warn-soft: #3a2b10;
+  --danger: #f87171;
+  --danger-soft: #3f181a;
+  --svg-stroke: #dbe7f7;
+  --svg-fill: #1b283d;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 999;
+  background: var(--accent);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+:where(a:any-link, button, summary, input, textarea, select):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.container {
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+/* Header & KPI */
+.site-header {
+  background: var(--surface);
+  border-block-end: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 12px 8px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-badge {
+  inline-size: 42px;
+  block-size: 42px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  line-height: 1.25;
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.brand-sub {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-block: 4px 10px;
+}
+
+.kpi-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.kpi-countdown {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.kpi-label {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.kpi-value {
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.kpi-countdown .kpi-value {
+  color: var(--accent);
+}
+
+/* Tabs: Single-row horizontal scroll with edge fades */
+.nav-wrap {
+  padding-block-end: 0;
+}
+
+.tablist {
+  display: flex;
+  overflow-x: auto;
+  gap: 4px;
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  --fade-size: 2.2rem;
+  --fade-dir: right;
+  --fade-start-pos: 0;
+  --fade-end-pos: 100%;
+  scroll-padding-inline: var(--fade-size);
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+  animation: reveal-fade-start linear both, hide-fade-end linear both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+}
+
+.tablist::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .tablist {
+    transition: --fade-start 0.2s, --fade-end 0.2s;
+  }
+  .tablist.more-start {
+    --fade-start: var(--fade-size);
+  }
+  .tablist.more-end {
+    --fade-end: var(--fade-size);
+  }
+}
+
+[role="tab"] {
+  flex: none;
+  scroll-snap-align: start;
+  position: relative;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.94rem;
+  font-weight: 600;
+  padding: 10px 14px;
+  min-block-size: 44px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+[role="tab"]:hover {
+  color: var(--text);
+}
+
+[role="tab"][aria-selected="true"] {
+  color: var(--accent);
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px 0;
+  border-block-end: 3px solid var(--accent);
+  border-radius: 3px 3px 0 0;
+}
+
+/* Main & Tabpanels (padding/bg strictly inside .panel-inner for hidden="until-found") */
+.main-shell {
+  padding-block: 18px 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[role="tabpanel"] {
+  grid-area: 1 / 1;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+[role="tabpanel"][hidden] {
+  pointer-events: none;
+  z-index: 0;
+  align-self: start;
+}
+
+.panel-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Buttons */
+button {
+  font: inherit;
+}
+
+.btn-primary,
+.btn-outline,
+.btn-danger,
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.btn-outline {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.btn-outline:hover {
+  background: var(--surface-alt);
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+}
+
+.chip-btn {
+  min-block-size: 38px;
+  padding: 6px 12px;
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 999px;
+}
+
+.chip-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Cards & Badges */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.banner-warn {
+  background: var(--warn-soft);
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--border));
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.banner-danger {
+  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.banner-teal {
+  background: var(--teal-soft);
+  border: 1px solid color-mix(in srgb, var(--teal) 35%, var(--border));
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.badge-accent { background: var(--accent-soft); color: var(--accent); }
+.badge-teal { background: var(--teal-soft); color: var(--teal); }
+.badge-warn { background: var(--warn-soft); color: var(--warn); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); }
+.badge-muted { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
+
+.muted-text {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Grid helpers */
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* Plan list */
+.day-card.is-today {
+  border: 2px solid var(--accent);
+}
+
+.day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 8px;
+}
+
+.task-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+.task-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  flex: 1;
+  min-block-size: 28px;
+}
+
+.task-check-label input {
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 3px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.task-item.done .task-text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.jump-link-btn {
+  min-block-size: 36px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+/* Syllabus formulas */
+.formula-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.formula-box {
+  background: var(--surface-alt);
+  border-inline-start: 3px solid var(--accent);
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.formula-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.formula-math {
+  font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+  font-size: 1.02rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.bullet-list {
+  margin: 6px 0;
+  padding-inline-start: 20px;
+}
+
+.bullet-list li + li {
+  margin-block-start: 4px;
+}
+
+/* Problems toolbar & cards */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 240px;
+}
+
+.search-box input {
+  width: 100%;
+  min-block-size: 40px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.problem-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.problem-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.problem-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-end: 6px;
+}
+
+.problem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.prompt-en {
+  background: var(--surface-alt);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.96rem;
+  margin: 0;
+}
+
+.prompt-zh {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+/* Figure & SVG styling */
+.diagram-figure {
+  margin: 0;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.diagram-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 6px;
+}
+
+.diagram-svg {
+  width: 100%;
+  max-inline-size: 680px;
+  margin-inline: auto;
+  height: auto;
+  display: block;
+}
+
+.svg-wire { stroke: var(--svg-stroke); stroke-width: 2; }
+.svg-wire-thick { stroke: var(--svg-stroke); stroke-width: 2.6; }
+.svg-axis { stroke: var(--muted); stroke-width: 1.5; }
+.svg-grid { stroke: var(--border); stroke-width: 1; opacity: 0.65; }
+.svg-comp { fill: var(--svg-fill); stroke: var(--svg-stroke); stroke-width: 2; }
+.svg-block { fill: var(--svg-fill); stroke: var(--svg-stroke); stroke-width: 2; }
+.svg-sum { fill: var(--svg-fill); stroke: var(--svg-stroke); stroke-width: 2; }
+.svg-port { fill: var(--surface); stroke: var(--svg-stroke); stroke-width: 2; }
+.svg-dot { fill: var(--svg-stroke); }
+.svg-node { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+.svg-label { fill: var(--svg-stroke); font-size: 14px; font-weight: 600; font-family: system-ui, sans-serif; }
+.svg-label-italic { fill: var(--svg-stroke); font-size: 14px; font-style: italic; font-weight: 600; font-family: Georgia, serif; }
+.svg-small { fill: var(--svg-stroke); font-size: 12.5px; font-weight: 600; }
+.svg-sign { fill: var(--svg-stroke); font-size: 15px; font-weight: 700; }
+.svg-sub { fill: var(--muted); font-size: 13px; font-weight: 700; }
+.svg-tick { fill: var(--muted); font-size: 11.5px; }
+.svg-label-accent { fill: var(--accent); font-size: 13.5px; font-weight: 700; }
+.svg-label-teal { fill: var(--teal); font-size: 13.5px; font-weight: 700; }
+.svg-label-warn { fill: var(--warn); font-size: 13.5px; font-weight: 700; }
+
+/* Accordion (<details> / <summary> following modern-web-guidance) */
+details.disclosure {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+}
+
+details.disclosure > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  min-block-size: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.disclosure > summary::before {
+  content: "";
+  inline-size: 0.75em;
+  block-size: 0.75em;
+  flex-shrink: 0;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  rotate: -45deg;
+  margin-inline-end: 4px;
+}
+
+details.disclosure[open] > summary::before {
+  rotate: 45deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.disclosure > summary::before {
+    transition: rotate 0.2s;
+  }
+  details.disclosure::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+    transition: block-size 0.25s ease-in-out, content-visibility 0.25s ease-in-out allow-discrete;
+  }
+  details.disclosure:not([open])::details-content {
+    block-size: 0;
+  }
+}
+
+.disclosure-body {
+  padding: 0 14px 12px;
+}
+
+.answer-banner {
+  background: var(--teal-soft);
+  color: var(--teal);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+  margin-block: 8px;
+}
+
+/* Bilibili table */
+.bili-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.bili-item.is-skip {
+  opacity: 0.72;
+}
+
+.bili-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1 1 320px;
+}
+
+.bili-left input[type="checkbox"] {
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 4px;
+  accent-color: var(--accent);
+}
+
+.bili-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Vocab Flashcards & Quiz */
+.flashcard-stage {
+  text-align: center;
+  padding: 24px 16px;
+  background: var(--surface-alt);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.flashcard-btn {
+  width: 100%;
+  min-block-size: 150px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 20px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.flashcard-main {
+  font-size: clamp(1.2rem, 3vw, 1.6rem);
+  font-weight: 700;
+}
+
+.spell-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-block-start: 14px;
+}
+
+.spell-form input {
+  min-block-size: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  width: 100%;
+  max-inline-size: 320px;
+  min-inline-size: 0;
+}
+
+.vocab-table-wrap {
+  overflow-x: auto;
+}
+
+.vocab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.vocab-table th,
+.vocab-table td {
+  padding: 8px 10px;
+  border-block-end: 1px solid var(--border);
+  text-align: left;
+}
+
+/* Native Dialog */
+dialog.modal-dialog {
+  width: min(920px, 94vw);
+  max-height: 90vh;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+dialog.modal-dialog::backdrop {
+  background: rgba(10, 18, 30, 0.65);
+  backdrop-filter: blur(3px);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-block-end: 1px solid var(--border);
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.dialog-body {
+  padding: 16px;
+  overflow: auto;
+  max-height: calc(90vh - 70px);
+}
+
+.sync-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.field-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  color: var(--text);
+  padding: 10px;
+  font-family: monospace;
+  font-size: 0.85rem;
+}
+
+.site-footer {
+  padding-block: 16px 32px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+@media (max-width: 720px) {
+  .kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+  .header-top {
+    flex-wrap: wrap;
+  }
+}
+
+</style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">跳至主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-top">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">AC</div>
+        <div>
+          <h1 id="site-title">自动控制原理 · 期末冲刺复习站</h1>
+          <p class="brand-sub" id="site-subtitle">24电气 ISEC 双语考纲版 · 12/16 期末决战 9 天计划</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-outline" id="open-sync-btn">同步进度</button>
+        <button type="button" class="btn-outline" id="theme-toggle-btn" aria-pressed="false">深色模式</button>
+      </div>
+    </div>
+
+    <div class="container kpi-strip" id="kpi-strip" aria-label="复习进度总览">
+      <div class="kpi-card kpi-countdown">
+        <span class="kpi-label">距离 12/16 考试</span>
+        <strong class="kpi-value" id="kpi-days">-- 天</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">原题掌握</span>
+        <strong class="kpi-value" id="kpi-problems">0 / 15</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">B站必看打卡</span>
+        <strong class="kpi-value" id="kpi-bili">0 / 25</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">36 词掌握</span>
+        <strong class="kpi-value" id="kpi-vocab">0 / 36</strong>
+      </div>
+    </div>
+
+    <nav class="container nav-wrap" aria-label="复习栏目导航">
+      <div class="tablist scroller" id="main-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="复习栏目">
+        <button type="button" role="tab" id="tab-plan" aria-selected="true" focusgroupstart>9天冲刺计划</button>
+        <button type="button" role="tab" id="tab-syllabus" aria-selected="false">考纲与公式</button>
+        <button type="button" role="tab" id="tab-problems" aria-selected="false">15道原题库</button>
+        <button type="button" role="tab" id="tab-bilibili" aria-selected="false">B站39P匹配</button>
+        <button type="button" role="tab" id="tab-vocab" aria-selected="false">36词闪卡</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="container main-shell">
+    <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Panel 1: 9-day Sprint Plan -->
+    <div role="tabpanel" id="panel-plan" aria-labelledby="tab-plan" tabindex="0">
+      <div class="panel-inner" id="plan-mount"></div>
+    </div>
+
+    <!-- Panel 2: Syllabus & Formulas -->
+    <div role="tabpanel" id="panel-syllabus" aria-labelledby="tab-syllabus" hidden="until-found">
+      <div class="panel-inner" id="syllabus-mount"></div>
+    </div>
+
+    <!-- Panel 3: 15 Problems -->
+    <div role="tabpanel" id="panel-problems" aria-labelledby="tab-problems" hidden="until-found">
+      <div class="panel-inner" id="problems-mount"></div>
+    </div>
+
+    <!-- Panel 4: Bilibili 39P Matching -->
+    <div role="tabpanel" id="panel-bilibili" aria-labelledby="tab-bilibili" hidden="until-found">
+      <div class="panel-inner" id="bilibili-mount"></div>
+    </div>
+
+    <!-- Panel 5: 36 Vocab Flashcards -->
+    <div role="tabpanel" id="panel-vocab" aria-labelledby="tab-vocab" hidden="until-found">
+      <div class="panel-inner" id="vocab-mount"></div>
+    </div>
+  </main>
+
+  <footer class="container site-footer">
+    <p id="footer-sync-info">已同步 16 份核心课程文件 · 预留最后 2 节课增量更新位</p>
+  </footer>
+
+  <!-- Native Dialog: SVG Zoom Modal -->
+  <dialog id="svg-dialog" class="modal-dialog" closedby="any" aria-labelledby="svg-dialog-title">
+    <div class="dialog-header">
+      <h2 id="svg-dialog-title">图形放大查看</h2>
+      <form method="dialog">
+        <button type="submit" class="btn-outline" value="close">关闭</button>
+      </form>
+    </div>
+    <div class="dialog-body" id="svg-dialog-body"></div>
+  </dialog>
+
+  <!-- Native Dialog: JSON Progress Sync -->
+  <dialog id="sync-dialog" class="modal-dialog" closedby="any" aria-labelledby="sync-dialog-title">
+    <div class="dialog-header">
+      <h2 id="sync-dialog-title">复习进度备份与跨设备同步</h2>
+      <form method="dialog">
+        <button type="submit" class="btn-outline" value="close">关闭</button>
+      </form>
+    </div>
+    <div class="dialog-body sync-body">
+      <p class="muted-text">进度自动保存在当前浏览器的本地存储中。如需换手机/电脑续学，可导出 JSON 粘贴导入。</p>
+      <div class="sync-actions">
+        <button type="button" class="btn-primary" id="export-json-btn">复制进度 JSON</button>
+        <button type="button" class="btn-outline" id="download-json-btn">下载 JSON 文件</button>
+        <button type="button" class="btn-danger" id="reset-progress-btn">重置所有进度</button>
+      </div>
+      <label for="import-json-input" class="field-label">粘贴 JSON 恢复进度：</label>
+      <textarea id="import-json-input" rows="5" placeholder='{"planDone":{}, "problemStatus":{}, ...}'></textarea>
+      <div class="sync-actions">
+        <button type="button" class="btn-primary" id="import-json-btn">导入并覆盖进度</button>
+      </div>
+    </div>
+  </dialog>
+
+<script>
+/* === data/meta.js === */
+window.REVIEW_DATA = window.REVIEW_DATA || {};
+
+window.REVIEW_DATA.META = {
+  title: "自动控制原理 · 期末冲刺复习站",
+  subtitle: "24电气 ISEC 双语考纲版 · 12/16 期末决战 9 天计划",
+  examDate: "2026-12-16",
+  syncDate: "2026-12-07",
+  syncedCount: 16,
+  totalVocabCount: 36,
+  totalProblemsCount: 15,
+  bilibiliMainUrl: "https://www.bilibili.com/video/BV1x6qLYHEso/",
+  bilibiliSpaceUrl: "https://space.bilibili.com/589801594",
+  syncSummary: "已同步 16 份核心课程文件（含期末复习提纲、12/01 习题课 14 题、作业 2 & 作业 3、第 1/2/3/5/6 章课件）；预留最后 2 节课增量更新位。",
+  upcomingSlots: [
+    {
+      id: "slot-1",
+      label: "预留位 ① · 倒数第 2 节课",
+      status: "pending",
+      note: "待新课件上传后增量补充（例如第 6 章后续内容、综合例题或考前补充练习）。"
+    },
+    {
+      id: "slot-2",
+      label: "预留位 ② · 最后 1 节课（考前答疑）",
+      status: "pending",
+      note: "待最后 1 节课划重点/答疑后，更新考核范围确认状态与新增题型。"
+    }
+  ]
+};
+
+
+/* === data/syllabus.js === */
+window.REVIEW_DATA = window.REVIEW_DATA || {};
+
+window.REVIEW_DATA.SYLLABUS = {
+  errataNote: {
+    title: "提纲文字勘误提醒：截止频率是 ωc，不是 ωn",
+    body: "期末复习提纲第 1 页第 7 条文字将“|G(jω)|=1 处的截止频率”误打为 ωₙ。对照提纲第 2 页顶部标准配图，开环幅值为 1（0 dB）对应的频率应为截止频率（剪切频率）ωc，相角裕度 γ = 180° + ∠G(jωc)；而 ωn 是典型二阶系统的无阻尼自然频率。答题与背诵时务必区分清楚！"
+  },
+  excluded: [
+    {
+      chapter: "第 4 章 · 线性系统的根轨迹法",
+      status: "明确不考",
+      reason: "群文件未发第 4 章课件，期末复习提纲与 12/01 习题课均无任何根轨迹考点。看 B 站速成课时可跳过 P26–P31，直接省下约 130 分钟。"
+    },
+    {
+      chapter: "第 6 章 · 线性系统的校正方法（PID / 超前滞后 / 6.5 综合法）",
+      status: "当前非计算重点（留作防盲 + 待最后 2 节课确认）",
+      reason: "虽有第 6 章课件及两个课堂 HTML，但 11/24 期末复习提纲与 12/01 习题课未列入计算或作图题。现阶段掌握基本概念防盲即可，若最后 2 节课老师划入考核再第一时间追加。"
+    }
+  ],
+  modules: [
+    {
+      id: "M1",
+      badge: "模块 1 · 填空 + 判断",
+      title: "基本概念与系统定义",
+      weight: "高频基础必拿分",
+      essence: "先搞清系统有没有把输出引回来与输入比较（开环 vs 闭环），再明确传递函数是零初始条件下对线性定常系统输入输出关系的复频域描述。",
+      formulas: [
+        { label: "传递函数定义", math: "G(s) = C(s) / R(s) （零初始条件、LTI 系统）" },
+        { label: "闭环稳定充要条件", math: "全部闭环特征根（闭环极点）实部均严格小于 0：Re(sᵢ) < 0" },
+        { label: "相角裕度与幅值裕度", math: "γ = 180° + ∠G(jωc)H(jωc)（|G(jωc)H(jωc)|=1）；h = 1 / |G(jωg)H(jωg)|（∠G(jωg)H(jωg)=-180°）" }
+      ],
+      conditions: [
+        "传递函数仅适用于线性定常（LTI）系统，且必须假设全部初始条件为零。",
+        "线性定常稳定系统对正弦输入 A sin(ωt) 的稳态输出仍是同频率正弦信号，仅幅值按 |G(jω)| 缩放、相位平移 ∠G(jω)。",
+        "系统型别 ν 由单位反馈开环传递函数分母中孤立积分环节 s^ν 的幂次决定（约分后计数）。",
+        "工程一般稳定储备要求：相角裕度 γ > 40°（或 30°~60°），幅值裕度 h > 2（即 > 6 dB）。"
+      ],
+      pitfalls: [
+        "区分暂态响应（transient response，随时间衰减至零）与稳态响应（steady-state response，持续存在）。",
+        "开环系统对参数变化和外部扰动敏感，但不一定比闭环不稳定；闭环引入负反馈虽能抑制前向通道扰动，但增益过大也会引起振荡甚至失稳。"
+      ],
+      diagramId: "margin"
+    },
+    {
+      id: "M2",
+      badge: "模块 2 · 计算大题",
+      title: "物理系统建模与结构图化简",
+      weight: "必考大题（约 2 题）",
+      essence: "电路建模就是把 KVL/KCL 和元件微积分关系消去中间电流后做零初始拉氏变换（或直接用复阻抗分压）；多回路系统用等效移动法则或梅森公式求总传函。",
+      formulas: [
+        { label: "核心储能元件复阻抗", math: "Z_R = R，Z_L = sL，Z_C = 1 / (sC)" },
+        { label: "梅森增益公式", math: "G(s) = C(s)/R(s) = (∑ Pₖ Δₖ) / Δ ，其中 Δ = 1 - ∑Lᵢ + ∑LᵢLⱼ - ∑LᵢLⱼLₖ + …" },
+        { label: "正/负反馈闭环化简", math: "负反馈：G / (1 + GH)；正反馈：G / (1 - GH)" }
+      ],
+      conditions: [
+        "方框图分支点（取样点）后移跨过 G，反馈支路乘 1/G；前移跨过 G，反馈支路乘 G。",
+        "应用梅森公式时：前向通路不能重复经过同一节点；不接触回路是指没有任何公共节点（注意信号流图节点不要画漏）。"
+      ],
+      pitfalls: [
+        "负反馈支路进入求和点带负号时，对应回路增益 Lᵢ 必须带负号，代入 Δ = 1 - ∑Lᵢ 后往往变成“+”。",
+        "混联 RLC（补充 A，复习提纲第 2 页原图）用复阻抗并联等效 Zₚ = R₂sL / (R₂+sL) 最快，注意把分式分子分母乘以 (R₂+sL)sC 化为按 s 降幂的多项式比。"
+      ],
+      diagramId: null
+    },
+    {
+      id: "M3",
+      badge: "模块 3 · 计算大题",
+      title: "稳定性分析（劳斯-赫尔维茨判据）",
+      weight: "必考大题",
+      essence: "不必真正解出高次方程的根，只要把特征多项式系数按规则排成劳斯阵列，通过观察第一列是否全正、变号几次，就能直接确定右半平面有几个不稳定极点。",
+      formulas: [
+        { label: "特征方程", math: "D(s) = aₙ sⁿ + aₙ₋₁ sⁿ⁻¹ + … + a₁ s + a₀ = 0（先确保 aₙ > 0）" },
+        { label: "劳斯表第 3 行元素", math: "b₁ = (aₙ₋₁ aₙ₋₂ - aₙ aₙ₋₃) / aₙ₋₁ ，b₂ = (aₙ₋₁ aₙ₋₄ - aₙ aₙ₋₅) / aₙ₋₁" },
+        { label: "判定核心", math: "第一列全为正 ⇔ 闭环渐近稳定；第一列符号变化次数 = 右半 s 平面闭环极点个数" }
+      ],
+      conditions: [
+        "系统稳定的必要条件是特征方程不缺项且各项系数同号（通常全部为正），但对三阶及以上系统这只是必要非充分条件，必须列劳斯表。",
+        "若首列某行出现 0 而该行不全为 0，用极小正数 ε 代替；若整行为 0，构造上一行的辅助多项式求导代替。"
+      ],
+      pitfalls: [
+        "题干若给出的是开环传函 G(s)H(s)，务必先写出闭环特征方程 1 + G(s)H(s) = 0 的分子多项式再列劳斯表！",
+        "求参数 K 稳定范围时，不要漏掉最后一行的不等式（如 K > 0）与中间行的交集。"
+      ],
+      diagramId: null
+    },
+    {
+      id: "M4",
+      badge: "模块 4 · 计算大题",
+      title: "二阶系统动态性能指标",
+      weight: "必考大题",
+      essence: "标准欠阻尼二阶系统由两个参数完全决定：ωn 决定响应“固有快慢尺度”，阻尼比 ζ 决定“振荡剧烈程度”。闭环含内反馈时先化简再做系数匹配。",
+      formulas: [
+        { label: "标准闭环二阶形式", math: "Φ(s) = ωₙ² / (s² + 2ζωₙs + ωₙ²)" },
+        { label: "上升时间与峰值时间", math: "tᵣ = (π - φ) / ωd，tₚ = π / ωd（ωd = ωₙ√(1-ζ²)，φ = arccos ζ）" },
+        { label: "超调量与调节时间", math: "σₚ% = P.O. = exp(-πζ / √(1-ζ²)) × 100%；Tₛ ≈ 3/(ζωₙ)（5%准则），Tₛ ≈ 4/(ζωₙ)（2%准则）" }
+      ],
+      conditions: [
+        "上述全部时域指标公式仅适用于典型二阶系统（无额外零点、无高阶极点）在 0 < ζ < 1 欠阻尼状态下的单位阶跃响应。",
+        "解题看清题目要求的是 5% 误差带（3/ζωₙ）还是 2% 误差带（4/ζωₙ）。"
+      ],
+      pitfalls: [
+        "提纲常给出开环传函 G(s) = 4/[s(s+1)]，必须先化成闭环 Φ(s) = 4/(s² + s + 4)，再去匹配 ωₙ² = 4, 2ζωₙ = 1。",
+        "测速反馈 K₂s 只改变阻尼比（一次项系数 2+K₁K₂），不改变自然频率 ωₙ = √K₁。"
+      ],
+      diagramId: "step2nd"
+    },
+    {
+      id: "M5",
+      badge: "模块 5 · 计算大题",
+      title: "稳态误差分析与静态误差系数",
+      weight: "必考大题",
+      essence: "闭环系统在时间趋于无穷时，输出与期望输入的差值取决于两件事：系统必须先稳定，且开环通道中积分环节越多，跟踪慢变信号的能力越强。",
+      formulas: [
+        { label: "静态误差系数", math: "Kₚ = lim(s→0) G(s)H(s)；Kᵥ = lim(s→0) sG(s)H(s)；Kₐ = lim(s→0) s²G(s)H(s)" },
+        { label: "典型输入稳态误差", math: "阶跃 A·1(t)：e_ss = A/(1+Kₚ)；斜坡 A·t：e_ss = A/Kᵥ；抛物线 (A/2)·t²：e_ss = A/Kₐ" }
+      ],
+      conditions: [
+        "利用终值定理或静态误差系数法前，必须先检验闭环系统稳定（例如用劳斯判据），不稳定系统谈稳态误差无意义。",
+        "标准加速度输入定义是 r(t) = (1/2)t²（R(s) = 1/s³）；若题目写 r(t) = t²，则 R(s) = 2/s³，相当于 A = 2，公式结果要乘 2！"
+      ],
+      pitfalls: [
+        "作业 2 题 4 专门考 r(t) = t² 陷阱（不过本题 1 型系统 Kₐ=0，误差均为 ∞；若是 2 型系统就会差 2 倍）。",
+        "非单位反馈系统先检查求的是定义误差 e(t)=r(t)-b(t) 还是系统输出跟踪误差，不能直接盲套单位反馈表。"
+      ],
+      diagramId: null
+    },
+    {
+      id: "M6",
+      badge: "模块 6 · 画图 + 计算",
+      title: "频域分析（Bode 图 & Nyquist 判据）",
+      weight: "必考作图与判稳大题",
+      essence: "把传递函数中的 s 换成 jω，看系统对不同频率正弦信号的放大倍数与相位滞后：Bode 图把乘除变加减用折线画，Nyquist 图看曲线在复平面上绕不绕 (-1, j0)。",
+      formulas: [
+        { label: "Bode 典型转折斜率", math: "s^ν 贡献 -20ν dB/dec；每过一阶惯性 1/(Ts+1) 拐点 ω=1/T，斜率 -20 dB/dec，相位最终 -90°" },
+        { label: "尾 1 标准型（低频定标）", math: "G(s) = K ∏(τᵢs+1) / [s^ν ∏(Tⱼs+1)]，低频段斜率 -20ν dB/dec，在 ω=1 延长线高度为 20 lg K" },
+        { label: "奈奎斯特判据", math: "Z = P + N（Z=闭环RHP极点数，P=开环RHP极点数，N=顺时针包围 (-1, j0) 净圈数，逆时针记负）" }
+      ],
+      conditions: [
+        "使用 Bode 图反求传递函数时，题目必须假定系统是最小相位系统（所有开环零极点都在左半 s 平面或原点）。",
+        "Bode 图题目给出的是渐近折线时，用渐近线方程（忽略 √((Tω)²+1) 中的 +1 或低频简化）在 0 dB 交点求 K；若明确是精确曲线才带根号。"
+      ],
+      pitfalls: [
+        "作业 3 题 1/题 3 原传函为首 1 型（如 10/[(s+1)(s+8)]），画图与读低频起点必须先化成尾 1 型 1.25/[(s+1)(0.125s+1)]！",
+        "不要把转折频率 ω=1/T 当成截止频率 ωc（0 dB 穿越频率）。"
+      ],
+      diagramId: null
+    }
+  ],
+  chapter6Preview: {
+    title: "第 6 章 · 线性系统的校正方法（概念防盲精要 · 待确认是否入考）",
+    items: [
+      { name: "PID 三环节作用", desc: "P（比例）加快响应、减小但不能完全消除稳态误差；I（积分）提高系统型别以消除阶跃稳态误差，但会降低相位储备；D（微分）预测误差变化趋势，增大阻尼、明显抑制超调。" },
+      { name: "串联超前校正（Lead）", desc: "在系统开环截止频率附近提供正相角超前，主要用来提高相角裕度 γ、拓宽频带、加快动态响应速度（对应 PD 的近似物理实现）。" },
+      { name: "串联滞后校正（Lag）", desc: "利用高频幅值衰减特性压低截止频率 ωc，利用原有低频段大相角裕度换取闭环稳定，同时保持低频高增益以保稳态精度（对应 PI 思路）。" },
+      { name: "6.5 串联校正综合法", desc: "反向工程设计：先定性能需求 → 选期望开环传递函数 Gd(s)（最佳二阶模型 ζ≈0.707 或最佳频比三阶模型 h=5）→ 按 Gc(s) = Gd(s) / G₀(s) 反求校正器结构与参数。" }
+    ]
+  }
+};
+
+
+/* === data/problems.js === */
+window.REVIEW_DATA = window.REVIEW_DATA || {};
+
+window.REVIEW_DATA.PROBLEMS = [
+  {
+    id: "P01",
+    code: "Ex 01",
+    module: "建模",
+    source: "12/01 习题课 P3–P4",
+    priority: "高频基础",
+    titleZh: "一阶 RC 串联无源网络建模",
+    promptEn: "Given input u_i(t) and output u_o(t), obtain the transfer function of the RC circuit under zero initial conditions.",
+    promptZh: "已知如图所示一阶 RC 电路，输入为电压 u_i(t)，输出为电容两端电压 u_o(t)，求系统的微分方程与传递函数。",
+    diagramId: "p01_rc",
+    hint: "先对输入回路列写 KVL 电压方程，结合电容元件电流关系 i = C du_o/dt 消去电流 i，最后在零初始条件下做拉氏变换。",
+    steps: [
+      "① 列写物理方程：由 KVL 得 u_i(t) = R i(t) + u_o(t)；电容伏安关系 i(t) = C (du_o/dt)。",
+      "② 消去中间变量 i(t)：代入得一阶常系数微分方程 RC (du_o/dt) + u_o(t) = u_i(t)。",
+      "③ 零初始条件下拉普拉斯变换：(RCs + 1) U_o(s) = U_i(s)。"
+    ],
+    finalAnswer: "G(s) = U_o(s) / U_i(s) = 1 / (RCs + 1)",
+    pitfalls: "传递函数分母最高次为 s^1（一阶惯性环节）；务必标明“零初始条件”，且不要误把电流 i 当成输出。",
+    relatedBilibili: [7, 8, 15]
+  },
+  {
+    id: "P02",
+    code: "Ex 02",
+    module: "建模",
+    source: "12/01 习题课 P5–P6",
+    priority: "高频必会",
+    titleZh: "二阶 RLC 串联电路建模",
+    promptEn: "Obtain the differential equation and transfer function of the series RLC circuit. List the main modeling steps.",
+    promptZh: "求图示 RLC 串联电路（元件 R₁, L, C，输出取电容电压 u_o(t)）的微分方程与传递函数，并列出主要建模步骤。",
+    diagramId: "p02_rlc",
+    hint: "比 Ex01 多了一个储能元件电感 L，KVL 中增加 L(di/dt) 项，同样用 i = C du_o/dt 消去 i。",
+    steps: [
+      "① 列写 KVL 与电容关系：u_i(t) = R₁ i(t) + L (di/dt) + u_o(t)，且 i(t) = C (du_o/dt)。",
+      "② 消去电流 i(t)：di/dt = C (d²u_o/dt²)，代入得 LC (d²u_o/dt²) + R₁C (du_o/dt) + u_o(t) = u_i(t)。",
+      "③ 零初始条件拉氏变换：(LC s² + R₁C s + 1) U_o(s) = U_i(s)。"
+    ],
+    finalAnswer: "G(s) = U_o(s) / U_i(s) = 1 / (LC s² + R₁C s + 1)",
+    pitfalls: "两个独立储能元件（L 和 C）对应二阶微分方程（分母最高次 s²）；若用复阻抗分压法 G(s) = (1/sC) / (R₁ + sL + 1/sC) 也能立即互验。",
+    relatedBilibili: [7, 15]
+  },
+  {
+    id: "P03",
+    code: "教材 2.3",
+    module: "建模",
+    source: "12/01 习题课 P7–P8",
+    priority: "高频必会",
+    titleZh: "RC 并联网络（超前滤波型）支路电流法建模",
+    promptEn: "Derive the differential equation and determine the transfer function U_o(s)/U_i(s) for the parallel RC network.",
+    promptZh: "如图由 R₁ 与 C 并联后串联下拉电阻 R₂ 构成的无源网络，推导出输入 u_i(t) 与输出 u_o(t) 的微分方程及传递函数。",
+    diagramId: "p03_rc_parallel",
+    hint: "注意电容 C 两端电压是 u_i − u_o（而非 u_o）！设 R₁ 支路电流 i₁、C 支路电流 i₂、R₂ 支路电流 i，列写 KCL 与各支路电压关系。",
+    steps: [
+      "① 列写四个基本方程（零初始电容电压）：i₁ + i₂ = i；i₁R₁ = (1/C)∫i₂ dt（即 C(du_c/dt)=i₂）；iR₂ = u_o；i₁R₁ + u_o = u_i。",
+      "② 消去中间电流变量：由 u_c = u_i - u_o，得 i₁ = (u_i - u_o)/R₁，i₂ = C d(u_i - u_o)/dt，代入 (i₁+i₂)R₂ = u_o 并整理。",
+      "③ 整理微分方程：C(du_o/dt) + (1/R₁ + 1/R₂) u_o = u_i/R₁ + C(du_i/dt)。",
+      "④ 零初始拉氏变换（或复阻抗分压 Z₁ = R₁∥(1/sC) = R₁/(R₁Cs+1)，U_o/U_i = R₂/(Z₁+R₂)）：化简得结果。"
+    ],
+    finalAnswer: "G(s) = U_o(s) / U_i(s) = (R₁R₂Cs + R₂) / (R₁R₂Cs + R₁ + R₂)",
+    pitfalls: "极易错把电容电压当成 u_o；同时注意微分方程右边带有输入导数项 C(du_i/dt)，对应传递函数分子出现零点。",
+    relatedBilibili: [15]
+  },
+  {
+    id: "P04",
+    code: "补充 A",
+    module: "建模",
+    source: "★期末提纲 P2 原图 + 习题课 P10–P11",
+    priority: "重中之重",
+    titleZh: "混联 RLC 电路复阻抗分压建模",
+    promptEn: "Obtain the transfer function U_o(s)/U_i(s) for the series-parallel RLC circuit (R₁ and C in series, followed by L in parallel with R₂).",
+    promptZh: "如图所示混联 RLC 电路（R₁ 与 C 串联后，输出端并联 L 与 R₂），求传递函数 U_o(s)/U_i(s)。（注：该电路原图直接出现在期末复习提纲第 2 页！）",
+    diagramId: "p04_rlc_mixed",
+    hint: "把右边并联的电感 L 和电阻 R₂ 先合成为等效复阻抗 Zₚ，再用复阻抗串联分压一步求传递函数，最后上下同乘消去分母里的分数！",
+    steps: [
+      "① 求并联支路等效复阻抗 Zₚ：L 与 R₂ 并联，Zₚ = (R₂ · sL) / (R₂ + sL)。",
+      "② 列写串联总阻抗与分压公式：左半支路串联阻抗 Z₁ = R₁ + 1/(sC)，故 G(s) = Zₚ / [R₁ + 1/(sC) + Zₚ]。",
+      "③ 代入并上下同乘 sC(R₂ + sL) 化简：分子为 R₂ L C s²；分母 = (R₁sC + 1)(R₂ + sL) + R₂ L C s² = LC(R₁+R₂)s² + (R₁R₂C + L)s + R₂。"
+    ],
+    finalAnswer: "G(s) = (R₂ L C s²) / [LC(R₁ + R₂)s² + (R₁R₂C + L)s + R₂]",
+    pitfalls: "二阶分母且原点有两个零点（分子含 s²，这是高通滤波特性）；通分展开时千万别漏掉 (R₁sC+1)(R₂+sL) 交叉项中的 R₁R₂Cs 和 Ls！",
+    relatedBilibili: [15]
+  },
+  {
+    id: "P05",
+    code: "Ex 03",
+    module: "化简",
+    source: "12/01 习题课 P12–P16",
+    priority: "高频必会",
+    titleZh: "含前馈与双负反馈系统的梅森增益公式",
+    promptEn: "Draw the signal-flow graph and obtain C(s)/R(s) using Mason's gain formula.",
+    promptZh: "将如图所示控制系统方框图转化为信号流图，并应用梅森增益公式求闭环传递函数 C(s)/R(s)。",
+    diagramId: "p05_mason",
+    hint: "前馈 G₃ 绕过 G₁ 后以正号汇入 G₂ 前，H₁、H₂ 均为负反馈。先数从 R(s) 到 C(s) 有几条不重复节点的前向通路，再列出所有带负号的独立回路。",
+    steps: [
+      "① 绘制信号流图：把每个求和点/分支点设为节点，前向支路分别标 G₁, G₂, G₃，反馈支路标 −H₁, −H₂。",
+      "② 识别前向通路（2 条）：P₁ = G₁G₂（经主通道）；P₂ = G₃G₂（经前馈通道 G₃ 绕过 G₁）。",
+      "③ 识别独立回路（2 个）：L₁ = −G₂H₁（内反馈回路）；L₂ = −G₁G₂H₂（外反馈回路）。两回路有公共节点（相接触），无互不接触回路。",
+      "④ 计算特征式与余因子：Δ = 1 − (L₁ + L₂) = 1 + G₂H₁ + G₁G₂H₂；两条前向通路均接触全部回路，故 Δ₁ = 1，Δ₂ = 1。",
+      "⑤ 代入梅森公式：C(s)/R(s) = (P₁Δ₁ + P₂Δ₂) / Δ。"
+    ],
+    finalAnswer: "C(s)/R(s) = (G₁G₂ + G₃G₂) / (1 + G₁G₂H₂ + G₂H₁)",
+    pitfalls: "最常见错误：① 忘记负反馈支路的负号导致分母减号写错；② 误以为 L₁ 和 L₂ 不接触而额外加上 L₁L₂ 乘积项。",
+    relatedBilibili: [9, 10, 11]
+  },
+  {
+    id: "P06",
+    code: "Ex 04",
+    module: "化简",
+    source: "12/01 习题课 P17–P20",
+    priority: "高频必会",
+    titleZh: "含交叉回路与正反馈的多回路方框图化简",
+    promptEn: "Determine the transfer function Y(s)/R(s) for the multi-loop control system with crossing feedback paths.",
+    promptZh: "利用方框图等效变换规则化简如图所示多回路系统（含跨接 H₂ 负反馈与 H₁ 正反馈），求闭环传递函数 Y(s)/R(s)。",
+    diagramId: "p06_block_cross",
+    hint: "H₂ 的取样点在 G₃ 和 G₄ 之间，与 H₁ 交叉！把 H₂ 的取样点向后移动跨过 G₄ 到输出端，即可先消掉内侧的 H₁ 正反馈环。",
+    steps: [
+      "① 移动取样点：将 H₂ 的引出点向后越过 G₄ 移至 Y(s) 处，为保持信号不变，支路改为 H₂ / G₄。",
+      "② 化简最内侧正反馈回路（注意相加点为“+”）：G_inner = G₃G₄ / (1 − G₃G₄H₁)。",
+      "③ 化简中间负反馈回路（前向 G₂ · G_inner，反馈 H₂/G₄）：G_mid = (G₂G₃G₄) / (1 − G₃G₄H₁ + G₂G₃H₂)。",
+      "④ 化简最外侧负反馈回路（前向 G₁ · G_mid，反馈 H₃）：可用梅森公式验算 Δ=1−G₃G₄H₁+G₂G₃H₂+G₁G₂G₃G₄H₃，完全一致！"
+    ],
+    finalAnswer: "Y(s)/R(s) = (G₁G₂G₃G₄) / (1 − G₃G₄H₁ + G₂G₃H₂ + G₁G₂G₃G₄H₃)",
+    pitfalls: "看清 H₁ 进入比较点处标的是“+”号（正反馈，分母是 1 − GH），其余 H₂、H₃ 标的是“−”号；取样点后移跨越 G₄ 是除以 G₄，别乘反了。",
+    relatedBilibili: [10, 11, 13]
+  },
+  {
+    id: "P07",
+    code: "教材 2.12",
+    module: "化简",
+    source: "12/01 习题课 P21–P24",
+    priority: "核心掌握",
+    titleZh: "含前馈与三反馈的复杂流图梅森求解",
+    promptEn: "Simplify the block diagram (with feedforward G₄ and three negative feedback paths H₁, H₂, 1) and obtain C(s)/R(s).",
+    promptZh: "化简教材 2.12 所示含前馈支路 G₄ 及三条负反馈（H₁, H₂, 单位负反馈 1）的复杂方框图，用信号流图与梅森公式求 C(s)/R(s)。",
+    diagramId: "p07_2_12",
+    hint: "这种多层交叉带前馈的图直接用方框图化简极容易漏项，强烈建议转信号流图数清 2 条前向通路和 5 个反馈回路！",
+    steps: [
+      "① 转化为信号流图：标记关键节点 x（G₂ 前）、y（G₂ 后）；前馈 G₄ 从 x 出发以正号加到 G₃ 之后；三条负反馈增益分别为 −H₁, −H₂, −1。",
+      "② 找前向通路（2 条）：P₁ = G₁G₂G₃；P₂ = G₁G₄（绕过 G₂G₃）。",
+      "③ 找全部独立回路（共 5 个，不要漏掉通过前馈 G₄ 形成的回路！）：L₁ = −G₁G₂H₁，L₂ = −G₁G₂G₃，L₃ = −G₂G₃H₂，L₄ = −G₄H₂，L₅ = −G₁G₄。",
+      "④ 判断互不接触与余因子：这 5 个回路全部共享节点 x（或共用部分支路），不存在两两互不接触回路；两条前向通路都经过节点 x，故 Δ₁ = Δ₂ = 1。"
+    ],
+    finalAnswer: "C(s)/R(s) = (G₁G₂G₃ + G₁G₄) / (1 + G₁G₂H₁ + G₁G₂G₃ + G₂G₃H₂ + G₄H₂ + G₁G₄)",
+    pitfalls: "最容易漏掉前馈 G₄ 参与构成的另外两个回路 L₄ = −G₄H₂ 和 L₅ = −G₁G₄！数回路时务必分别沿 P₁ 和 P₂ 两条前向路径把每条反馈逐一配对检查。",
+    relatedBilibili: [10, 11]
+  },
+  {
+    id: "P08",
+    code: "教材 E2.5",
+    module: "化简",
+    source: "12/01 习题课 P25–P27",
+    priority: "核心掌握",
+    titleZh: "汽车制动控制双输出耦合系统传递函数",
+    promptEn: "Given desired response R(s) and front/rear braking forces F₁(s), F₂(s), find F₁(s)/R(s) and F₂(s)/R(s).",
+    promptZh: "教材 E2.5 汽车前后轮制动双输出控制系统：已知期望输入 R(s)，前轮制动力 F₁(s)、后轮制动力 F₂(s)，分别求 F₁(s)/R(s) 和 F₂(s)/R(s)。",
+    diagramId: "p08_braking",
+    hint: "两个输出共用同一个误差信号 e！求 F₁(s)/R(s) 时，把另一路 F₂ 支路（G₀ → G₂ → H₂）看作 G₀ 外侧的局部负反馈先化简掉！",
+    steps: [
+      "① 求 F₁(s)/R(s) 时重排框图：误差点满足 E = R − H₁F₁ − H₂F₂，其中后轮支路 F₂ = G₀G₂ E，可等价为先让 G₀ 与支路 G₂H₂ 构成内侧负反馈。",
+      "② 化简内侧负反馈：G_eq = G₀ / (1 + G₀G₂H₂)。",
+      "③ 化简外侧负反馈（前向 G_eq G₁，反馈 H₁）：F₁(s)/R(s) = (G_eq G₁)/(1 + G_eq G₁ H₁) = G₀G₁ / (1 + G₀G₁H₁ + G₀G₂H₂)。",
+      "④ 对称性求 F₂(s)/R(s)：交换下标 1 和 2，即得 F₂(s)/R(s) = G₀G₂ / (1 + G₀G₁H₁ + G₀G₂H₂)。"
+    ],
+    finalAnswer: "F₁/R = G₀G₁ / (1 + G₀G₁H₁ + G₀G₂H₂)，F₂/R = G₀G₂ / (1 + G₀G₁H₁ + G₀G₂H₂)",
+    pitfalls: "不能忽略未求的那一路输出（因为它的反馈信号 H₂F₂ 仍然回到总比较点影响误差 e！）；用梅森公式看也非常清楚：分母是整个耦合网络的双回路 Δ。",
+    relatedBilibili: [10, 13]
+  },
+  {
+    id: "P09",
+    code: "作业 2 T1 / Ex 05",
+    module: "时域",
+    source: "★作业 2 第 1 题 + 习题课 P28–P29",
+    priority: "重中之重",
+    titleZh: "劳斯稳定判据求稳定参数 K 范围",
+    promptEn: "A system has a characteristic polynomial: q(s) = s³ + 2s² + 4s + K. Please find the range of K for a stable system.",
+    promptZh: "已知某系统特征多项式为 q(s) = s³ + 2s² + 4s + K，试利用劳斯判据求系统渐近稳定时参数 K 的取值范围。（附复习提纲例：s³+10s²+2s+30=0）",
+    diagramId: null,
+    hint: "对三阶特征方程 s³ + a₂s² + a₁s + a₀ = 0，写出 s³, s², s¹, s⁰ 四行劳斯表，要求第一列全部元素严格大于 0。",
+    steps: [
+      "① 构造劳斯阵列（Routh array）：s³ 行：[1, 4]；s² 行：[2, K]。",
+      "② 计算 s¹ 行：b₁ = (2×4 − 1×K)/2 = (8 − K)/2，第二项为 0。",
+      "③ 计算 s⁰ 行：c₁ = [((8−K)/2)×K − 2×0] / ((8−K)/2) = K。",
+      "④ 列首列全正不等式组：1 > 0，2 > 0，(8 − K)/2 > 0 ⇒ K < 8，且 K > 0。取交集得 0 < K < 8。",
+      "【补充 · 提纲 P2 例 s³+10s²+2s+30=0】劳斯表首列为 1, 10, (20−30)/10 = −1, 30；符号变化两次（+10→−1→+30），故不稳定且有 2 个右半平面极点。"
+    ],
+    finalAnswer: "0 < K < 8（补充提纲例：不稳定，2 个 RHP 极点）",
+    pitfalls: "不能只看原多项式系数全正（只能得出 K > 0），三阶系统必须满足交叉乘积不等式 a₂a₁ > a₃a₀ 即 8 > K。",
+    relatedBilibili: [18]
+  },
+  {
+    id: "P10",
+    code: "作业 2 T2 / Ex 06",
+    module: "时域",
+    source: "★作业 2 第 2 题 + 习题课 P30–P33",
+    priority: "重中之重",
+    titleZh: "带测速内反馈二阶系统参数整定与动态性能",
+    promptEn: "The block diagram of a control system is shown. If we want to obtain ω_n = 4 rad/s and ζ = 0.8, please: (1) Determine K₁ and K₂. (2) Calculate the overshoot P.O. and the settling time T_s (use a 5% criterion).",
+    promptZh: "如图所示带速度负反馈 K₂s 的二阶系统，要求闭环 ωₙ = 4 rad/s、ζ = 0.8：(1) 求参数 K₁ 和 K₂；(2) 计算超调量 P.O. 与调节时间 Tₛ（按 5% 误差准则）。（附提纲 P3 例 G(s)=4/[s(s+1)]）",
+    diagramId: "p10_2nd_order",
+    hint: "先化简内环 K₁/[s(s+2)] 与反馈 K₂s，再关闭外层单位负反馈，把闭环传递函数写成 ωₙ²/(s²+2ζωₙs+ωₙ²) 做系数比较。",
+    steps: [
+      "① 化简内环：G_inner(s) = [K₁ / (s(s+2))] / [1 + K₁K₂s / (s(s+2))] = K₁ / [s(s + 2 + K₁K₂)]。",
+      "② 闭合外环单位负反馈：Φ(s) = G_inner / (1 + G_inner) = K₁ / [s² + (2 + K₁K₂)s + K₁]。",
+      "③ 系数匹配求 K₁, K₂：对比标准二阶分母 s² + 2ζωₙs + ωₙ²，得 K₁ = ωₙ² = 4² = 16；2 + K₁K₂ = 2ζωₙ = 2×0.8×4 = 6.4 ⇒ K₂ = (6.4 − 2)/16 = 0.275。",
+      "④ 计算动态性能：P.O. = exp(−π×0.8 / √(1−0.8²)) × 100% = exp(−4π/3) × 100% ≈ 1.52%；5% 准则 Tₛ ≈ 3 / (ζωₙ) = 3 / 3.2 = 0.9375 s ≈ 0.94 s（若按 2% 准则则为 4/3.2 = 1.25 s）。",
+      "【补充 · 提纲 P3 例 G(s)=4/[s(s+1)]】Φ(s)=4/(s²+s+4) ⇒ ωₙ=2, ζ=0.25, P.O.=exp(−π×0.25/√0.9375)×100%≈44.43%, Tₛ(5%)=6 s, Tₛ(2%)=8 s。"
+    ],
+    finalAnswer: "(1) K₁ = 16，K₂ = 0.275；(2) P.O. ≈ 1.52%，Tₛ(5%) ≈ 0.94 s",
+    pitfalls: "看清题干是 5% 准则（用 3/ζωₙ）还是 2% 准则（用 4/ζωₙ）；分母先化为首 1 多项式再比较系数。",
+    relatedBilibili: [21, 22, 23]
+  },
+  {
+    id: "P11",
+    code: "作业 2 T3",
+    module: "时域",
+    source: "★作业 2 第 3 题",
+    priority: "高频必会",
+    titleZh: "1 型系统在三类典型输入下的稳态误差",
+    promptEn: "The open-loop transfer function of a unity feedback control system is G(s) = 10 / [s(s+4)]. Please calculate the steady state error with the input as the step, ramp and acceleration, respectively.",
+    promptZh: "某单位负反馈控制系统开环传递函数为 G(s) = 10 / [s(s+4)]，分别计算在阶跃输入、斜坡输入和加速度输入下的稳态误差。",
+    diagramId: null,
+    hint: "先确认闭环特征方程 s²+4s+10=0 稳定，再识别积分环节个数 ν=1（1 型系统），套用静态误差系数 Kₚ, Kᵥ, Kₐ。",
+    steps: [
+      "① 闭环稳定性检查：1 + G(s) = 0 ⇒ s² + 4s + 10 = 0，二阶系数全正，闭环渐近稳定。",
+      "② 判断系统型别：开环传函在 s = 0 处有 1 个极点，属于 1 型系统（Type 1）。",
+      "③ 求静态误差系数：Kₚ = lim(s→0) 10/[s(s+4)] = ∞；Kᵥ = lim(s→0) s·G(s) = 10/4 = 2.5；Kₐ = lim(s→0) s²·G(s) = 0。",
+      "④ 计算各典型输入稳态误差：单位阶跃 1(t)：e_ss = 1/(1+Kₚ) = 0；单位斜坡 t：e_ss = 1/Kᵥ = 1/2.5 = 0.4；标准单位加速度 t²/2：e_ss = 1/Kₐ = ∞。"
+    ],
+    finalAnswer: "阶跃：0；斜坡：0.4；加速度：∞",
+    pitfalls: "养成“先判稳、再定型、后套公式”的三步习惯，稳态误差大题绝对不丢分。",
+    relatedBilibili: [24, 25]
+  },
+  {
+    id: "P12",
+    code: "作业 2 T4 / Ex 07",
+    module: "时域",
+    source: "★作业 2 第 4 题 + 习题课 P34–P38",
+    priority: "重中之重",
+    titleZh: "三阶单位反馈稳态误差（含 r(t)=t² 系数陷阱）",
+    promptEn: "For the system with unity feedback, determine the steady state error for the inputs 1(t), t, t² when G(s) = 50 / [s(s+2)(s+25)].",
+    promptZh: "如图所示单位负反馈系统，已知开环传递函数 G(s) = 50 / [s(s+2)(s+25)]，求输入分别为 1(t)、t、t² 时的稳态误差。",
+    diagramId: "p12_unity_fb",
+    hint: "三阶系统必须先列劳斯表验算闭环稳定性！同时注意第三个输入是 t²（R(s) = 2/s³），而非标准单位加速度 t²/2（R(s) = 1/s³）。",
+    steps: [
+      "① 闭环稳定性验证：1 + G(s) = 0 ⇒ s³ + 27s² + 50s + 50 = 0。劳斯表首列为 1，27，(27×50−50)/27 = 1300/27 > 0，50 > 0，全正故闭环渐近稳定。",
+      "② 判断系统型别与静态误差系数：s=0 处 1 个极点 ⇒ 1 型系统（Type 1）。Kₚ = ∞；Kᵥ = lim(s→0) sG(s) = 50/(2×25) = 1；Kₐ = 0。",
+      "③ 分别求稳态误差：",
+      "  • 阶跃 1(t) [R(s)=1/s]：e_ss = 1/(1+Kₚ) = 0；",
+      "  • 斜坡 t [R(s)=1/s²]：e_ss = 1/Kᵥ = 1/1 = 1；",
+      "  • 抛物线 t² [R(s)=2/s³]：因 Kₐ = 0，e_ss = lim(s→0) s·(2/s³)/(1+G(s)) = 2/Kₐ → ∞（发散）。"
+    ],
+    finalAnswer: "1(t)：0；t：1；t²：∞",
+    pitfalls: "重要提醒：标准单位抛物线是 t²/2（对应 1/Kₐ），若考试变成 2 型系统且输入给 t²，则 e_ss = 2/Kₐ（因为 L[t²] = 2/s³），千万别直接抄 1/Kₐ！",
+    relatedBilibili: [24, 25]
+  },
+  {
+    id: "P13",
+    code: "作业 3 T1 / Ex 08",
+    module: "频域",
+    source: "★作业 3 第 1 题 + 习题课 P39–P41",
+    priority: "重中之重",
+    titleZh: "已知开环传函绘制 Bode 图（幅频 + 相频）",
+    promptEn: "Sketch the Bode plots of the following transfer function: G(s) = 100 / [(1+s)(1+0.01s)].",
+    promptZh: "绘制开环传递函数 G(s) = 100 / [(1 + s)(1 + 0.01s)] 的对数频率特性曲线（Bode 图，含对数幅频曲线与相频曲线）。",
+    diagramId: "p13_bode",
+    hint: "传递函数已是尾 1 标准型，增益 K = 100（20 lg 100 = 40 dB），无积分环节，两个一阶惯性环节转折频率分别为 ω₁ = 1 rad/s 和 ω₂ = 100 rad/s。",
+    steps: [
+      "① 分解标准环节：K = 100（对应低频段高度 20 lg 100 = 40 dB）；惯性环节 1/(s+1) 转折频率 ω₁ = 1 rad/s；惯性环节 1/(0.01s+1) 转折频率 ω₂ = 100 rad/s。",
+      "② 绘幅频渐近线：",
+      "  • ω < 1 rad/s：0 dB/dec 水平线，高度 40 dB；",
+      "  • 1 < ω < 100 rad/s：斜率变为 −20 dB/dec，过 ω = 10 时为 20 dB，恰好在 ω = 100 处降至 0 dB；",
+      "  • ω > 100 rad/s：斜率再减 20 变为 −40 dB/dec。",
+      "③ 绘相频曲线：φ(ω) = −arctan(ω) − arctan(0.01ω)。低频趋 0°；ω = 1 时约 −45.6°；中间对称点 ω = √(1×100) = 10 rad/s 时严格为 −90°；ω = 100 时约 −134.4°；高频趋于 −180°。"
+    ],
+    finalAnswer: "低频增益 40 dB，转折频率 1 & 100 rad/s，斜率 0 → −20 → −40 dB/dec，相位 0° → −90°(ω=10) → −180°",
+    pitfalls: "转折频率 ω₂ = 100 rad/s 刚好也是渐近线与 0 dB 线交点，但精确曲线在 ω=100 处实际约为 −3 dB（因此真实截止频率 ωc 略小于 100），不能混淆概念。",
+    relatedBilibili: [32, 36]
+  },
+  {
+    id: "P14",
+    code: "作业 3 T2 / Ex 09",
+    module: "频域",
+    source: "★作业 3 第 2 题 + 习题课 P42–P44",
+    priority: "重中之重",
+    titleZh: "由 Bode 对数幅频渐近线反求最小相位传函",
+    promptEn: "The asymptotes of the open-loop logarithmic amplitude frequency characteristics of a minimum phase system are shown. Please determine the open-loop transfer function.",
+    promptZh: "已知某最小相位系统的开环对数幅频渐近线如图所示（低频斜率 −20 dB/dec，在 ω=2 处折为 −40 dB/dec，并在 ω=5 处穿过 0 dB 线），求系统的开环传递函数。",
+    diagramId: "p14_inv_bode",
+    hint: "三步法：① 由低频斜率定积分环节个数 ν；② 由每个拐点斜率变化定典型环节及时间常数 T=1/ω转折；③ 利用渐近线过 0 dB 的交点 ω=5 反算开环增益 K！",
+    steps: [
+      "① 识别低频段斜率：低频斜率为 −20 dB/dec ⇒ 含 1 个积分环节 1/s（系统为 1 型）。",
+      "② 识别转折点与环节：在 ω₁ = 2 rad/s 处，斜率由 −20 变为 −40 dB/dec（变化量 −20 dB/dec）⇒ 存在 1 个一阶惯性环节 1/(Ts+1)，其中 T = 1/2 = 0.5 s。",
+      "③ 写出结构待定式：G(s) = K / [s(0.5s + 1)]（因最小相位系统无右半平面零极点）。",
+      "④ 利用 0 dB 渐近线交点求 K：渐近线在 ω=2 之前按 K/ω 衰减，在 ω=2 之后按 K/(ω·0.5ω) = 2K/ω² 衰减；在 ω = 5 处等于 1（0 dB），即 K / [5 × (0.5×5)] = 1 ⇒ K = 5 × 2.5 = 12.5。（注：习题课同时指出若题目给的是精确交越频率而非渐近线，则 K = 5√(1+2.5²) ≈ 13.46，本题原图是渐近线故以 12.5 为标准答案）。"
+    ],
+    finalAnswer: "G(s) = 12.5 / [s(1 + 0.5s)] = 25 / [s(s + 2)]",
+    pitfalls: "求 K 时务必看清 0 dB 交点 ω=5 是在转折频率 ω=2 的左边还是右边！在右边时高频渐近线必须乘上 (ω / ω₁) 也就是 (0.5ω)，不能直接按 K/ω = 1 误算成 K=5。",
+    relatedBilibili: [37]
+  },
+  {
+    id: "P15",
+    code: "作业 3 T3 / Ex 10",
+    module: "频域",
+    source: "★作业 3 第 3 题 + 习题课 P45–P47",
+    priority: "重中之重",
+    titleZh: "绘制 Nyquist 曲线并用奈氏判据判定闭环稳定性",
+    promptEn: "The open-loop transfer function of a system is G(s) = 10 / [(s+1)(s+8)]. Please plot its Nyquist curve and determine the closed-loop stability.",
+    promptZh: "已知单位负反馈系统开环传递函数 G(s) = 10 / [(s + 1)(s + 8)]，试绘制其奈奎斯特（Nyquist）曲线，并应用奈氏稳定判据判断闭环系统的稳定性。",
+    diagramId: "p15_nyquist",
+    hint: "先把传函化为尾 1 型求出起点 (1.25, 0)，分析 ω→0 和 ω→∞ 的幅值与相角极限，并求解虚轴交点 Re[G(jω)] = 0，最后用 Z = P + N 判稳。",
+    steps: [
+      "① 化为尾 1 标准型与频率特性：G(s) = 1.25 / [(s + 1)(0.125s + 1)]，G(jω) = 1.25 / [(1 + jω)(1 + j0.125ω)] = 10 / [(8 − ω²) + j9ω]。",
+      "② 分析关键点与趋势：",
+      "  • ω = 0 起点：|G(j0)| = 1.25，∠G(j0) = 0° ⇒ 实轴 (1.25, 0)；",
+      "  • 穿过负虚轴：令实部 8 − ω² = 0 ⇒ ω = √8 ≈ 2.828 rad/s，此时 G(j√8) = −j 10/(9√8) ≈ −j0.393；",
+      "  • ω → ∞ 终点：|G(j∞)| → 0，∠G(j∞) → −180°（沿负实轴方向从第三象限趋近原点）；",
+      "  • ω < 0 负频率段：与 ω ≥ 0 段关于实轴共轭对称。",
+      "③ 应用奈奎斯特稳定判据：开环极点 s = −1, −8 均在左半平面 ⇒ P = 0；完整奈氏曲线未包围临界点 (−1, j0) ⇒ N = 0。",
+      "④ 结论：Z = P + N = 0，闭环系统无右半 s 平面极点，故闭环系统渐近稳定。"
+    ],
+    finalAnswer: "起点 (1.25, 0)，过虚轴 (0, −j0.393)，不包围 (−1, j0)，P=0, N=0 ⇒ Z=0，闭环稳定",
+    pitfalls: "Nyquist 判据判断的是**闭环**稳定性，不能说“因为开环极点都在左半平面所以闭环一定稳定”（虽然本题刚好也稳定，但必须写出 N=0 与 Z=P+N=0 的判据过程！）。",
+    relatedBilibili: [33, 35]
+  }
+];
+
+
+/* === data/bilibili.js === */
+window.REVIEW_DATA = window.REVIEW_DATA || {};
+
+window.REVIEW_DATA.BILIBILI = {
+  upName: "控制考研阿祖",
+  uid: "589801594",
+  spaceUrl: "https://space.bilibili.com/589801594",
+  seasonUrl: "https://space.bilibili.com/589801594/lists/8175392?type=season",
+  mainVideoUrl: "https://www.bilibili.com/video/BV1x6qLYHEso/",
+  mainVideoTitle: "《自动控制原理》期末速成课（39P · 10:35:14）",
+  extraRefs: [
+    {
+      title: "合集·自动控制原理-复试面试课程（含第6章校正参考）",
+      url: "https://space.bilibili.com/589801594/lists",
+      note: "39P 主速成课止步于第 5 章频域分析；若最后 2 节课确认要考第 6 章校正，可看群内 6.5/PID HTML 与本合集对应第 6 章，无需刷 61h 胡寿松课后题。"
+    }
+  ],
+  blindSpots: [
+    "盲区 ① 英文审题与 36 组 ISEC 术语：B 站纯中文讲解，必须搭配本站「36 词闪卡」和「15 原题英文题干」复习。",
+    "盲区 ② 混联 RLC（P04）与双输出框图 E2.5（P08）：阿祖 P15 电路建模仅 6 分钟，深度低于本校习题课 4 道建模大题，以习题课推导为准。",
+    "盲区 ③ 作业 2/3 特有陷阱：稳态误差题中 r(t)=t²（系数 2）、Bode 图渐近线过 0 dB 与精确交越频率的区分，只在群文件习题课专门强调。"
+  ],
+  episodes: [
+    { p: 1, chapter: "前言", title: "前言", duration: "04:43", tag: "optional", reason: "课程导学，可快速了解全书框架", problemRefs: [] },
+    { p: 2, chapter: "第1章", title: "1.1 开环控制系统和闭环系统【必过60分！】", duration: "17:33", tag: "must", reason: "对应提纲模块①填空判断：开/闭环定义与优缺点", problemRefs: [] },
+    { p: 3, chapter: "第1章", title: "1.2 自动控制系统的类型【必过60分！】", duration: "11:22", tag: "must", reason: "对应提纲模块①系统分类概念", problemRefs: [] },
+    { p: 4, chapter: "第1章", title: "1.3 自动控制系统的术语和定义【必过60分！】", duration: "08:12", tag: "must", reason: "对应系统结构基本术语（需同步记忆英文词）", problemRefs: [] },
+    { p: 5, chapter: "第1章", title: "1.4 自动控制系统的基本要求【必过60分！】", duration: "06:04", tag: "must", reason: "对应稳、准、快三大要求与暂态/稳态响应区分", problemRefs: [] },
+    { p: 6, chapter: "第1章", title: "1.5 拉氏变换的定义及其性质【必过60分！】", duration: "10:01", tag: "must", reason: "对应模块②建模与模块⑤终值定理的数学基础", problemRefs: ["P01", "P02"] },
+
+    { p: 7, chapter: "第2章", title: "2.1 两种数学模型及典型环节的传函【必过60分！】", duration: "18:22", tag: "must", reason: "对应微分方程与传递函数定义（核心填空+计算）", problemRefs: ["P01", "P02"] },
+    { p: 8, chapter: "第2章", title: "2.2 典型环节的传函函数【必过60分！】", duration: "05:34", tag: "must", reason: "记住惯性、积分、比例环节写法，直接服务 Bode 图", problemRefs: ["P01", "P13"] },
+    { p: 9, chapter: "第2章", title: "2.3 信号流图的绘制【必过60分！】", duration: "11:03", tag: "must", reason: "对应 P05/P07 方框图转信号流图", problemRefs: ["P05", "P07"] },
+    { p: 10, chapter: "第2章", title: "2.4 求解系统的传递函数-梅森增益公式（基础版）【必过60分！】", duration: "14:46", tag: "must", reason: "必考！对应提纲梅森增益公式与习题课 P05", problemRefs: ["P05"] },
+    { p: 11, chapter: "第2章", title: "2.5 求解系统的传递函数-梅森增益公式（进阶版）【提升75分！】", duration: "19:23", tag: "must", reason: "必考强化！覆盖前馈与多回路（对应 P06/P07）", problemRefs: ["P06", "P07"] },
+    { p: 12, chapter: "第2章", title: "2.6 求解系统的传递函数-梅森增益公式（困难版）【冲击90分！】", duration: "13:15", tag: "skip", reason: "超复杂耦合考研难度，本校期末做到 P07 水平已足够", problemRefs: [] },
+    { p: 13, chapter: "第2章", title: "2.7 求解系统的传递函数-结构图等效化简（基础版）【冲击90分！】", duration: "12:03", tag: "must", reason: "对应 P06/P08 取样点移动与方框图逐层化简", problemRefs: ["P06", "P08"] },
+    { p: 14, chapter: "第2章", title: "2.7 求解系统的传递函数-结构图等效化简（困难版）【冲击90分！】", duration: "11:18", tag: "skip", reason: "难度过高且可用梅森公式替代，时间紧建议跳过", problemRefs: [] },
+    { p: 15, chapter: "第2章", title: "2.8 电路系统的建模【冲击90分！】", duration: "06:47", tag: "must", reason: "必看但不够深！看完务必精做群文件 P01–P04（尤其 P04 混联 RLC）", problemRefs: ["P01", "P02", "P03", "P04"] },
+
+    { p: 16, chapter: "第3章", title: "3.1 时域分析的基本概念及典型测试信号【必过60分！】", duration: "13:50", tag: "must", reason: "对应阶跃、斜坡、抛物线典型信号与拉氏变换", problemRefs: ["P11", "P12"] },
+    { p: 17, chapter: "第3章", title: "3.2 时域响应的求解【提升75分！】", duration: "14:29", tag: "skip", reason: "复习提纲与习题课均未要求手算反变换求 c(t) 表达式", problemRefs: [] },
+    { p: 18, chapter: "第3章", title: "3.3 稳定性分析-劳斯判据【必过60分！】", duration: "16:45", tag: "must", reason: "必考！对应作业 2 第 1 题 P09 与提纲例题", problemRefs: ["P09"] },
+    { p: 19, chapter: "第3章", title: "3.4 稳定性分析-劳斯判据的特殊情况【提升75分！】", duration: "14:00", tag: "optional", reason: "全零行/首列零元属于提高防坑点，有余力再看", problemRefs: ["P09"] },
+    { p: 20, chapter: "第3章", title: "3.5 稳定性分析-劳斯判据的应用【冲击90分！】", duration: "12:53", tag: "optional", reason: "主要练求参数稳定范围思路，基础好可直接做 P09", problemRefs: ["P09"] },
+    { p: 21, chapter: "第3章", title: "3.6 一阶系统的动态性能分析【必过60分！】", duration: "11:46", tag: "must", reason: "了解一阶惯性调节时间与时间常数关系", problemRefs: [] },
+    { p: 22, chapter: "第3章", title: "3.7 二阶系统的相关定义【必过60分！】", duration: "10:43", tag: "must", reason: "必考！阻尼比 ζ 与自然频率 ωₙ 的定义与标准型", problemRefs: ["P10"] },
+    { p: 23, chapter: "第3章", title: "3.8 二阶欠阻尼系统的动态性能分析【必过60分！】", duration: "21:26", tag: "must", reason: "必考！对应 P10（P.O., Tₛ 2%/5%, tᵣ, tₚ 推导）", problemRefs: ["P10"] },
+    { p: 24, chapter: "第3章", title: "3.9 稳态误差的求解方法—一般方法【提升75分！】", duration: "18:50", tag: "must", reason: "理解终值定理及适用条件（先检验闭环稳定！）", problemRefs: ["P11", "P12"] },
+    { p: 25, chapter: "第3章", title: "3.10 稳态误差的求解方法—静态误差系数法【提升75分！】", duration: "14:50", tag: "must", reason: "必考！对应作业 2 题 3/4（P11, P12）及提纲表", problemRefs: ["P11", "P12"] },
+
+    { p: 26, chapter: "第4章", title: "4.1 根轨迹的基本概念及其两个基本条件【必过60分！】", duration: "23:42", tag: "skip", reason: "第 4 章根轨迹本次期末不考，直接跳过！", problemRefs: [] },
+    { p: 27, chapter: "第4章", title: "4.2 常规根轨迹的绘制（基础版）【必过60分！】", duration: "27:58", tag: "skip", reason: "第 4 章根轨迹本次期末不考，直接跳过！", problemRefs: [] },
+    { p: 28, chapter: "第4章", title: "4.3 常规根轨迹的绘制（困难版）【提升75分】", duration: "15:53", tag: "skip", reason: "第 4 章根轨迹本次期末不考，直接跳过！", problemRefs: [] },
+    { p: 29, chapter: "第4章", title: "4.4 广义根轨迹的绘制-参数根轨迹【提升75分！】", duration: "20:13", tag: "skip", reason: "第 4 章根轨迹本次期末不考，直接跳过！", problemRefs: [] },
+    { p: 30, chapter: "第4章", title: "4.5 广义根轨迹的绘制-零度根轨迹【冲击90分！】", duration: "17:14", tag: "skip", reason: "第 4 章根轨迹本次期末不考，直接跳过！", problemRefs: [] },
+    { p: 31, chapter: "第4章", title: "4.6 根轨迹分析系统性能【冲击90分！】", duration: "24:34", tag: "skip", reason: "第 4 章根轨迹本次期末不考，直接跳过！", problemRefs: [] },
+
+    { p: 32, chapter: "第5章", title: "5.1 频率特性的定义及应用【必过60分！】", duration: "24:34", tag: "must", reason: "必考！LTI 系统对正弦输入响应特性（提纲第 1 页第 6 条）", problemRefs: ["P13", "P15"] },
+    { p: 33, chapter: "第5章", title: "5.2 频率特性的图示方法-奈奎斯特曲线及其绘制方法【必过60分！】", duration: "21:55", tag: "must", reason: "必考！对应作业 3 题 3（P15 常规 0 型系统奈氏图）", problemRefs: ["P15"] },
+    { p: 34, chapter: "第5章", title: "5.3 频率特性的图示方法-特殊的奈奎斯特曲线绘制【冲击90分！】", duration: "24:45", tag: "optional", reason: "含虚轴极点补半圆等，本校当前作业/习题均为 0 型不含积分", problemRefs: [] },
+    { p: 35, chapter: "第5章", title: "5.4 奈奎斯特稳定性判据的应用【提升75分！】", duration: "23:28", tag: "must", reason: "必考！Z = P + N 计数与不包围 (-1, j0) 判稳", problemRefs: ["P15"] },
+    { p: 36, chapter: "第5章", title: "5.5 频率特性的图示方法-伯德图及其绘制方法【必过60分！】", duration: "24:44", tag: "must", reason: "必考！对应作业 3 题 1（P13 幅频+相频绘制）", problemRefs: ["P13"] },
+    { p: 37, chapter: "第5章", title: "5.6 从伯德图到系统的传递函数【冲击90分！】", duration: "20:13", tag: "must", reason: "必考！对应作业 3 题 2（P14 由 Bode 渐近线反求传函）", problemRefs: ["P14"] },
+    { p: 38, chapter: "第5章", title: "5.7 稳定裕度的定义及其求取【提升75分！】", duration: "24:55", tag: "must", reason: "必考！提纲第 1/2 页专门强调相角裕度 γ、幅值裕度 h 与 ωc, ωg", problemRefs: [] },
+    { p: 39, chapter: "第5章", title: "5.8 三频段理论分析系统性能【冲击90分！】", duration: "21:08", tag: "optional", reason: "仅在看第 6 章综合法概念时作辅助理解，非当前直接考点", problemRefs: [] }
+  ]
+};
+
+
+/* === data/vocab.js === */
+window.REVIEW_DATA = window.REVIEW_DATA || {};
+
+window.REVIEW_DATA.VOCAB = [
+  // （一）基础概念类（10 词）
+  { id: "V01", category: "基础概念类", zh: "开环系统", en: "open-loop system", note: "无反馈、直接响应输入，对扰动和参数变化敏感" },
+  { id: "V02", category: "基础概念类", zh: "闭环系统", en: "closed-loop system", note: "将输出反馈回输入端进行比较，通过误差控制" },
+  { id: "V03", category: "基础概念类", zh: "控制系统", en: "control system", note: "由控制器与被控对象等组成" },
+  { id: "V04", category: "基础概念类", zh: "传递函数", en: "transfer function", note: "零初始条件下输出与输入拉氏变换之比" },
+  { id: "V05", category: "基础概念类", zh: "拉普拉斯变换", en: "Laplace transform", note: "把时域微分方程变为复频域代数方程" },
+  { id: "V06", category: "基础概念类", zh: "稳定性", en: "stability", note: "所有闭环极点实部均严格小于 0" },
+  { id: "V07", category: "基础概念类", zh: "极点", en: "poles", note: "传递函数分母多项式为零的根，决定系统稳定性与模态" },
+  { id: "V08", category: "基础概念类", zh: "零点", en: "zeros", note: "传递函数分子多项式为零的根，影响暂态响应幅值" },
+  { id: "V09", category: "基础概念类", zh: "扰动", en: "disturbance", note: "导致输出偏离期望值的外部干扰信号" },
+  { id: "V10", category: "基础概念类", zh: "系统参数", en: "system parameters", note: "如增益 K、时间常数 T、阻尼比 ζ 等" },
+
+  // （二）响应特性类（5 词）
+  { id: "V11", category: "响应特性类", zh: "暂态响应", en: "transient response", note: "输入启动后短期存在的响应（稳定系统会衰减至零）" },
+  { id: "V12", category: "响应特性类", zh: "稳态响应", en: "steady-state response", note: "随时间推移长期持续存在的响应" },
+  { id: "V13", category: "响应特性类", zh: "正弦输入", en: "sinusoidal input", note: "LTI 系统正弦输入对应同频稳态正弦输出" },
+  { id: "V14", category: "响应特性类", zh: "阶跃输入", en: "step input", note: "1(t) ↔ 1/s，常用于测试动态指标与位置稳态误差" },
+  { id: "V15", category: "响应特性类", zh: "斜坡输入", en: "ramp input", note: "t·1(t) ↔ 1/s²，对应静态速度误差系数 Kv" },
+
+  // （三）稳定性判据类（5 词）
+  { id: "V16", category: "稳定性判据类", zh: "劳斯-赫尔维茨判据", en: "Routh-Hurwitz criterion", note: "注意拼写 Routh-Hurwitz，由特征方程系数直接判稳" },
+  { id: "V17", category: "稳定性判据类", zh: "劳斯阵列", en: "Routh array", note: "第一列符号变化次数 = 右半 s 平面极点数" },
+  { id: "V18", category: "稳定性判据类", zh: "奈奎斯特判据", en: "Nyquist criterion", note: "P=0 时 ΓL 不包围关键点 (-1, j0) 即闭环稳定" },
+  { id: "V19", category: "稳定性判据类", zh: "增益裕度（幅值裕度）", en: "gain margin", note: "h = 1 / |G(jωg)|（一般要求 h > 2）" },
+  { id: "V20", category: "稳定性判据类", zh: "相角", en: "phase angle", note: "相角裕度 γ = 180° + ∠G(jωc)（一般要求 γ > 40°）" },
+
+  // （四）系统性能与建模类（13 词，含第 6 页续表 3 词）
+  { id: "V21", category: "系统性能与建模类", zh: "阻尼比", en: "damping ratio", note: "符号 ζ，二阶系统核心参数（0 < ζ < 1 为欠阻尼）" },
+  { id: "V22", category: "系统性能与建模类", zh: "无阻尼自然频率", en: "natural frequency", note: "符号 ωₙ，二阶系统核心参数（注意与截止频率 ωc 区分）" },
+  { id: "V23", category: "系统性能与建模类", zh: "超调量", en: "percent overshoot", note: "缩写 P.O.（σₚ%），拼写高频考点" },
+  { id: "V24", category: "系统性能与建模类", zh: "调节时间", en: "settling time", note: "符号 Tₛ（区分 5% 准则 3/(ζωₙ) 与 2% 准则 4/(ζωₙ)）" },
+  { id: "V25", category: "系统性能与建模类", zh: "稳态误差", en: "steady-state error", note: "符号 e_ss，先判稳再计算" },
+  { id: "V26", category: "系统性能与建模类", zh: "方块图", en: "block diagram", note: "图形转换与等效化简基础" },
+  { id: "V27", category: "系统性能与建模类", zh: "信号流图", en: "signal-flow graph", note: "节点表示变量、支路表示传输增益" },
+  { id: "V28", category: "系统性能与建模类", zh: "梅森增益公式", en: "Mason's gain formula", note: "传递函数求解核心公式（注意撇号 s）" },
+  { id: "V29", category: "系统性能与建模类", zh: "RLC 电路", en: "RLC circuit", note: "高频建模对象（含混联 RLC）" },
+  { id: "V30", category: "系统性能与建模类", zh: "微分方程", en: "differential equation", note: "由 KVL/KCL 消去中间变量后得到" },
+  { id: "V31", category: "系统性能与建模类", zh: "伯德图", en: "Bode plot", note: "注意 Bode 首字母大写，由幅频与相频两条图组成" },
+  { id: "V32", category: "系统性能与建模类", zh: "幅频特性", en: "magnitude-frequency characteristic", note: "伯德图组成部分（纵轴单位 dB = 20 lg |G(jω)|）" },
+  { id: "V33", category: "系统性能与建模类", zh: "相频特性", en: "phase-frequency characteristic", note: "伯德图组成部分（纵轴单位 °，各环节相角相加）" },
+
+  // （五）数学与符号类（3 词）
+  { id: "V34", category: "数学与符号类", zh: "特征方程", en: "characteristic equation", note: "1 + G(s)H(s) = 0，稳定性分析基础" },
+  { id: "V35", category: "数学与符号类", zh: "线性定常系统", en: "linear time-invariant system", note: "缩写 LTI system" },
+  { id: "V36", category: "数学与符号类", zh: "积分环节", en: "integral element", note: "传递函数 1/s，决定单位反馈系统型别" }
+];
+
+
+/* === data/plan9d.js === */
+window.REVIEW_DATA = window.REVIEW_DATA || {};
+
+window.REVIEW_DATA.PLAN_9D = [
+  {
+    day: 1,
+    date: "2026-12-07",
+    title: "概念打底 + 电路物理建模（RC / RLC / 混联 RLC）",
+    tag: "主攻第 1–2 章",
+    summary: "今天先把基本概念摸透，再拿下 4 道电路建模大题（尤其是期末提纲第 2 页配图的混联 RLC）。",
+    tasks: [
+      { id: "D1-1", text: "看 B 站 P2–P8 + P15（1.5x 倍速约 1.5 小时，打通概念与电路建模方法）", linkTab: "bilibili", targetP: 2 },
+      { id: "D1-2", text: "闭卷手推 P01（RC）、P02（RLC 串联）微分方程与传递函数", linkTab: "problems", targetProblem: "P01" },
+      { id: "D1-3", text: "重点突破 P03（教材 2.3 RC 并联）与 P04（补充 A 混联 RLC，必会复阻抗分压）", linkTab: "problems", targetProblem: "P04" }
+    ]
+  },
+  {
+    day: 2,
+    date: "2026-12-08",
+    title: "方框图等效化简 + 梅森增益公式（跳过考研困难版）",
+    tag: "主攻第 2 章化简",
+    summary: "把取样点移动、正反馈符号与梅森回路余因子练到不丢负号、不漏回路。",
+    tasks: [
+      { id: "D2-1", text: "看 B 站 P9–P11 + P13（跳过 P12/P14 困难版，约 55 分钟）", linkTab: "bilibili", targetP: 9 },
+      { id: "D2-2", text: "精做 P05（Ex03 梅森）与 P06（Ex04 含正反馈多回路），两法结果互相验算", linkTab: "problems", targetProblem: "P05" },
+      { id: "D2-3", text: "啃下 P07（教材 2.12，5 回路防漏）与 P08（E2.5 汽车制动双输出耦合）", linkTab: "problems", targetProblem: "P07" }
+    ]
+  },
+  {
+    day: 3,
+    date: "2026-12-09",
+    title: "劳斯稳定判据 + 典型二阶系统动态性能指标",
+    tag: "主攻第 3 章（上）",
+    summary: "牢记二阶系统 4 个核心指标公式与 2%/5% 调节时间区别，搞定作业 2 前两题。",
+    tasks: [
+      { id: "D3-1", text: "看 B 站 P16、P18、P21–P23（跳过 P17 复杂手算反变换，约 1.2 小时）", linkTab: "bilibili", targetP: 18 },
+      { id: "D3-2", text: "完成 P09（作业 2 题 1：0<K<8）及提纲例 s³+10s²+2s+30=0 符号变化检验", linkTab: "problems", targetProblem: "P09" },
+      { id: "D3-3", text: "完成 P10（作业 2 题 2：测速内反馈求 K₁, K₂, P.O., Tₛ）与提纲例 G=4/[s(s+1)]", linkTab: "problems", targetProblem: "P10" }
+    ]
+  },
+  {
+    day: 4,
+    date: "2026-12-10",
+    title: "稳态误差分析 + ISEC 36 组核心词第一轮",
+    tag: "主攻第 3 章（下）",
+    summary: "养成“先劳斯判稳、再看型别、后算 Kp/Kv/Ka”习惯，认清 r(t)=t² 的 2 倍陷阱。",
+    tasks: [
+      { id: "D4-1", text: "看 B 站 P24–P25（稳态误差一般方法与静态误差系数法，约 35 分钟）", linkTab: "bilibili", targetP: 24 },
+      { id: "D4-2", text: "完成 P11（作业 2 题 3）与 P12（作业 2 题 4：先劳斯判稳 + t² 系数区分）", linkTab: "problems", targetProblem: "P12" },
+      { id: "D4-3", text: "在「36词闪卡」刷完第一轮英中对照（重点标出难拼词如 Routh-Hurwitz）", linkTab: "vocab" }
+    ]
+  },
+  {
+    day: 5,
+    date: "2026-12-11",
+    title: "频域基础 + Bode 图绘制与由图反求传函",
+    tag: "主攻第 5 章 Bode",
+    summary: "第 4 章根轨迹跳过省 2 小时！今天集中拿下 Bode 图正画与反推两道高频大题。",
+    tasks: [
+      { id: "D5-1", text: "看 B 站 P32、P36、P37、P38（跳过 P26–P31 根轨迹，约 1.5 小时）", linkTab: "bilibili", targetP: 36 },
+      { id: "D5-2", text: "在纸上手绘 P13（作业 3 题 1 Bode 图：40 dB、拐点 1 & 100、−90° 中心点）", linkTab: "problems", targetProblem: "P13" },
+      { id: "D5-3", text: "练透 P14（作业 3 题 2：由 Bode 渐近线反求 12.5/[s(1+0.5s)]）", linkTab: "problems", targetProblem: "P14" }
+    ]
+  },
+  {
+    day: 6,
+    date: "2026-12-12",
+    title: "Nyquist 曲线与判稳 + 稳定裕度（γ, h）几何意义",
+    tag: "主攻第 5 章 Nyquist",
+    summary: "练熟尾 1 型改写、起点/终点/虚轴交点求解以及 Z = P + N 完整书写格式。",
+    tasks: [
+      { id: "D6-1", text: "看 B 站 P33、P35（常规 Nyquist 图与判据应用，跳过 P34 特殊情形，约 45 分钟）", linkTab: "bilibili", targetP: 33 },
+      { id: "D6-2", text: "闭卷完成 P15（作业 3 题 3：起点 1.25、过虚轴 −j0.393、Z=P+N=0）", linkTab: "problems", targetProblem: "P15" },
+      { id: "D6-3", text: "复核考纲模块 1 & 6 中的稳定裕度公式 γ、h 与勘误点（ωc vs ωn）", linkTab: "syllabus" }
+    ]
+  },
+  {
+    day: 7,
+    date: "2026-12-13",
+    title: "★ 最后 2 节课新课件增量吸收 + 第 6 章概念防盲 ★",
+    tag: "增量同步日",
+    summary: "把最后两节课的新课件发给我更新到本站！若第 6 章不考计算则 30 分钟过一遍 PID/超前滞后概念防盲即可。",
+    tasks: [
+      { id: "D7-1", text: "把群里新发的最后 2 节课课件发给 AI，更新新增例题/重点到本复习站", linkTab: "syllabus" },
+      { id: "D7-2", text: "阅读「考纲与公式」底部第 6 章校正概念防盲折页（P/I/D、超前、滞后、综合法）", linkTab: "syllabus" },
+      { id: "D7-3", text: "二刷前 6 天标记在「错题/未掌握」列表里的全部题目", linkTab: "problems" }
+    ]
+  },
+  {
+    day: 8,
+    date: "2026-12-14",
+    title: "全英文题干限时模考（90 分钟二刷 15 道原题）",
+    tag: "实战模考",
+    summary: "不看中文翻译也不展开解答，直接读英文原题干限时演练，模拟 ISEC 考场节奏。",
+    tasks: [
+      { id: "D8-1", text: "遮住步骤解析，按模块从 P01 刷到 P15，重点看自己是否读得懂英文题干指令", linkTab: "problems" },
+      { id: "D8-2", text: "用「36 词拼写自测模式」过关核心英文词拼写（Routh-Hurwitz, Mason's gain formula, overshoot 等）", linkTab: "vocab" }
+    ]
+  },
+  {
+    day: 9,
+    date: "2026-12-15",
+    title: "考前最后 24 小时：公式速览 + 概念判断清零",
+    tag: "考前定心",
+    summary: "不再啃偏题难题，只看错题本、提纲第 1 页 8 条填空判断要点、所有适用条件与易错红线。",
+    tasks: [
+      { id: "D9-1", text: "通读「考纲与公式」6 大模块的物理本质、适用条件与避坑红线", linkTab: "syllabus" },
+      { id: "D9-2", text: "清零「36 词闪卡」中仍未掌握的词条，确认单位与符号（rad/s, %, s, dB, °）", linkTab: "vocab" },
+      { id: "D9-3", text: "备好直尺、半对数绘图手感、科学计算器（弧度制与角度制切换留意！）早点休息", linkTab: "plan" }
+    ]
+  }
+];
+
+
+/* === diagrams.js === */
+window.REVIEW_DIAGRAMS = (function () {
+  "use strict";
+
+  const DEFS = `
+    <defs>
+      <marker id="arrow-main" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--svg-stroke)" />
+      </marker>
+      <marker id="arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent)" />
+      </marker>
+      <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--teal)" />
+      </marker>
+      <marker id="arrow-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--warn)" />
+      </marker>
+    </defs>`;
+
+  function wrapSvg(viewBox, title, body) {
+    return `<svg class="diagram-svg" role="img" viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg"><title>${title}</title>${DEFS}${body}</svg>`;
+  }
+
+  function resistorH(x, y, label, labelDy = -16) {
+    return `
+      <rect x="${x}" y="${y - 9}" width="48" height="18" rx="2" class="svg-comp" />
+      <text x="${x + 24}" y="${y + labelDy}" text-anchor="middle" class="svg-label">${label}</text>`;
+  }
+
+  function resistorV(x, y, label, labelDx = -22) {
+    return `
+      <rect x="${x - 9}" y="${y}" width="18" height="46" rx="2" class="svg-comp" />
+      <text x="${x + labelDx}" y="${y + 27}" text-anchor="middle" class="svg-label">${label}</text>`;
+  }
+
+  function capacitorV(x, y, label, labelDx = 22) {
+    return `
+      <line x1="${x}" y1="${y}" x2="${x}" y2="${y + 18}" class="svg-wire" />
+      <line x1="${x - 14}" y1="${y + 18}" x2="${x + 14}" y2="${y + 18}" class="svg-wire-thick" />
+      <line x1="${x - 14}" y1="${y + 27}" x2="${x + 14}" y2="${y + 27}" class="svg-wire-thick" />
+      <line x1="${x}" y1="${y + 27}" x2="${x}" y2="${y + 46}" class="svg-wire" />
+      <text x="${x + labelDx}" y="${y + 27}" text-anchor="middle" class="svg-label">${label}</text>`;
+  }
+
+  function capacitorH(x, y, label, labelDy = -18) {
+    return `
+      <line x1="${x}" y1="${y}" x2="${x + 16}" y2="${y}" class="svg-wire" />
+      <line x1="${x + 16}" y1="${y - 14}" x2="${x + 16}" y2="${y + 14}" class="svg-wire-thick" />
+      <line x1="${x + 25}" y1="${y - 14}" x2="${x + 25}" y2="${y + 14}" class="svg-wire-thick" />
+      <line x1="${x + 25}" y1="${y}" x2="${x + 42}" y2="${y}" class="svg-wire" />
+      <text x="${x + 20}" y="${y + labelDy}" text-anchor="middle" class="svg-label">${label}</text>`;
+  }
+
+  function inductorH(x, y, label, labelDy = -16) {
+    return `
+      <path d="M ${x} ${y} a 7 7 0 0 1 14 0 a 7 7 0 0 1 14 0 a 7 7 0 0 1 14 0 a 7 7 0 0 1 14 0" fill="none" class="svg-wire-thick" />
+      <text x="${x + 28}" y="${y + labelDy}" text-anchor="middle" class="svg-label">${label}</text>`;
+  }
+
+  function inductorV(x, y, label, labelDx = -22) {
+    return `
+      <path d="M ${x} ${y} a 7 7 0 0 1 0 14 a 7 7 0 0 1 0 14 a 7 7 0 0 1 0 14 a 7 7 0 0 1 0 14" fill="none" class="svg-wire-thick" />
+      <text x="${x + labelDx}" y="${y + 32}" text-anchor="middle" class="svg-label">${label}</text>`;
+  }
+
+  function terminalPorts(lx, rx, ty, by, uInLabel, uOutLabel) {
+    return `
+      <circle cx="${lx}" cy="${ty}" r="3.5" class="svg-port" />
+      <circle cx="${lx}" cy="${by}" r="3.5" class="svg-port" />
+      <circle cx="${rx}" cy="${ty}" r="3.5" class="svg-port" />
+      <circle cx="${rx}" cy="${by}" r="3.5" class="svg-port" />
+      <text x="${lx - 14}" y="${ty + 4}" text-anchor="middle" class="svg-sign">+</text>
+      <text x="${lx - 14}" y="${by + 4}" text-anchor="middle" class="svg-sign">−</text>
+      <text x="${lx - 28}" y="${(ty + by) / 2 + 5}" text-anchor="middle" class="svg-label-italic">${uInLabel}</text>
+      <text x="${rx + 14}" y="${ty + 4}" text-anchor="middle" class="svg-sign">+</text>
+      <text x="${rx + 14}" y="${by + 4}" text-anchor="middle" class="svg-sign">−</text>
+      <text x="${rx + 30}" y="${(ty + by) / 2 + 5}" text-anchor="middle" class="svg-label-italic">${uOutLabel}</text>`;
+  }
+
+  function sumCircle(x, y) {
+    return `<circle cx="${x}" cy="${y}" r="13" class="svg-sum" /><text x="${x}" y="${y + 5}" text-anchor="middle" class="svg-label">+</text>`;
+  }
+
+  function blockBox(x, y, w, h, textHtml) {
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="svg-block" />${textHtml}`;
+  }
+
+  // ---- 1. P01 RC ----
+  function p01_rc() {
+    const body = `
+      <line x1="70" y1="65" x2="140" y2="65" class="svg-wire" />
+      <line x1="92" y1="53" x2="128" y2="53" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrow-accent)" />
+      <text x="110" y="45" text-anchor="middle" class="svg-label-accent">i</text>
+      ${resistorH(140, 65, "R")}
+      <line x1="188" y1="65" x2="360" y2="65" class="svg-wire" />
+      <circle cx="275" cy="65" r="3" class="svg-dot" />
+      <line x1="275" y1="65" x2="275" y2="85" class="svg-wire" />
+      ${capacitorV(275, 85, "C", 24)}
+      <line x1="275" y1="131" x2="275" y2="155" class="svg-wire" />
+      <circle cx="275" cy="155" r="3" class="svg-dot" />
+      <line x1="70" y1="155" x2="360" y2="155" class="svg-wire" />
+      ${terminalPorts(70, 360, 65, 155, "uᵢ(t)", "uₒ(t)")}`;
+    return wrapSvg("0 0 430 200", "Ex 01 一阶 RC 串联电路图", body);
+  }
+
+  // ---- 2. P02 RLC Series ----
+  function p02_rlc() {
+    const body = `
+      <line x1="70" y1="65" x2="115" y2="65" class="svg-wire" />
+      <line x1="82" y1="53" x2="110" y2="53" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrow-accent)" />
+      <text x="96" y="45" text-anchor="middle" class="svg-label-accent">i</text>
+      ${resistorH(115, 65, "R₁")}
+      <line x1="163" y1="65" x2="190" y2="65" class="svg-wire" />
+      ${inductorH(190, 65, "L")}
+      <line x1="246" y1="65" x2="375" y2="65" class="svg-wire" />
+      <circle cx="295" cy="65" r="3" class="svg-dot" />
+      <line x1="295" y1="65" x2="295" y2="85" class="svg-wire" />
+      ${capacitorV(295, 85, "C", 24)}
+      <line x1="295" y1="131" x2="295" y2="155" class="svg-wire" />
+      <circle cx="295" cy="155" r="3" class="svg-dot" />
+      <line x1="70" y1="155" x2="375" y2="155" class="svg-wire" />
+      ${terminalPorts(70, 375, 65, 155, "uᵢ(t)", "uₒ(t)")}`;
+    return wrapSvg("0 0 445 200", "Ex 02 二阶 RLC 串联电路图", body);
+  }
+
+  // ---- 3. P03 RC Parallel ----
+  function p03_rc_parallel() {
+    const body = `
+      <line x1="70" y1="85" x2="115" y2="85" class="svg-wire" />
+      <circle cx="115" cy="85" r="3" class="svg-dot" />
+      <polyline points="115,85 115,52 150,52" fill="none" class="svg-wire" />
+      ${resistorH(150, 52, "R₁", -14)}
+      <polyline points="198,52 232,52 232,85" fill="none" class="svg-wire" />
+      <polyline points="115,85 115,118 152,118" fill="none" class="svg-wire" />
+      ${capacitorH(152, 118, "C", 24)}
+      <polyline points="194,118 232,118 232,85" fill="none" class="svg-wire" />
+      <circle cx="232" cy="85" r="3" class="svg-dot" />
+      <line x1="232" y1="85" x2="370" y2="85" class="svg-wire" />
+      <circle cx="305" cy="85" r="3" class="svg-dot" />
+      <line x1="305" y1="85" x2="305" y2="105" class="svg-wire" />
+      ${resistorV(305, 105, "R₂", -24)}
+      <line x1="305" y1="151" x2="305" y2="175" class="svg-wire" />
+      <circle cx="305" cy="175" r="3" class="svg-dot" />
+      <line x1="70" y1="175" x2="370" y2="175" class="svg-wire" />
+      <text x="128" y="45" class="svg-label-accent">i₁→</text>
+      <text x="128" y="112" class="svg-label-accent">i₂→</text>
+      <text x="262" y="77" class="svg-label-accent">i→</text>
+      ${terminalPorts(70, 370, 85, 175, "uᵢ(t)", "uₒ(t)")}`;
+    return wrapSvg("0 0 440 215", "教材 2.3 RC 并联电路图", body);
+  }
+
+  // ---- 4. P04 Mixed RLC ----
+  function p04_rlc_mixed() {
+    const body = `
+      <line x1="65" y1="65" x2="105" y2="65" class="svg-wire" />
+      ${resistorH(105, 65, "R₁")}
+      <line x1="153" y1="65" x2="175" y2="65" class="svg-wire" />
+      ${capacitorH(175, 65, "C")}
+      <line x1="217" y1="65" x2="395" y2="65" class="svg-wire" />
+      <circle cx="275" cy="65" r="3" class="svg-dot" />
+      <line x1="275" y1="65" x2="275" y2="88" class="svg-wire" />
+      ${inductorV(275, 88, "L", -20)}
+      <line x1="275" y1="144" x2="275" y2="168" class="svg-wire" />
+      <circle cx="275" cy="168" r="3" class="svg-dot" />
+      <circle cx="340" cy="65" r="3" class="svg-dot" />
+      <line x1="340" y1="65" x2="340" y2="92" class="svg-wire" />
+      ${resistorV(340, 92, "R₂", -22)}
+      <line x1="340" y1="138" x2="340" y2="168" class="svg-wire" />
+      <circle cx="340" cy="168" r="3" class="svg-dot" />
+      <line x1="65" y1="168" x2="395" y2="168" class="svg-wire" />
+      ${terminalPorts(65, 395, 65, 168, "uᵢ(t)", "uₒ(t)")}`;
+    return wrapSvg("0 0 460 205", "补充 A 混联 RLC 电路图", body);
+  }
+
+  // ---- 5. P05 Mason (Block + SFG) ----
+  function p05_mason() {
+    const body = `
+      <!-- Left: Block Diagram -->
+      <text x="155" y="24" text-anchor="middle" class="svg-sub">① 原始方框图</text>
+      <line x1="18" y1="100" x2="55" y2="100" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="26" y="88" class="svg-label-italic">R(s)</text>
+      <circle cx="42" cy="100" r="2.8" class="svg-dot" />
+      ${sumCircle(70, 100)}
+      <line x1="83" y1="100" x2="110" y2="100" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(112, 82, 46, 36, `<text x="135" y="105" text-anchor="middle" class="svg-label-italic">G₁</text>`)}
+      <line x1="158" y1="100" x2="188" y2="100" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${sumCircle(203, 100)}
+      <line x1="216" y1="100" x2="242" y2="100" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(244, 82, 46, 36, `<text x="267" y="105" text-anchor="middle" class="svg-label-italic">G₂</text>`)}
+      <line x1="290" y1="100" x2="345" y2="100" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="334" y="88" class="svg-label-italic">C(s)</text>
+      <!-- Feedforward G3 -->
+      <polyline points="42,100 42,48 112,48" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(114, 31, 44, 34, `<text x="136" y="53" text-anchor="middle" class="svg-label-italic">G₃</text>`)}
+      <polyline points="158,48 203,48 203,85" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="214" y="76" class="svg-sign">+</text>
+      <!-- Feedback H1 -->
+      <circle cx="312" cy="100" r="2.8" class="svg-dot" />
+      <polyline points="312,100 312,150 282,150" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(234, 134, 46, 32, `<text x="257" y="155" text-anchor="middle" class="svg-label-italic">H₁</text>`)}
+      <polyline points="234,150 203,150 203,115" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="191" y="128" class="svg-sign">−</text>
+      <!-- Feedback H2 -->
+      <polyline points="312,150 312,192 212,192" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(164, 176, 46, 32, `<text x="187" y="197" text-anchor="middle" class="svg-label-italic">H₂</text>`)}
+      <polyline points="164,192 70,192 70,115" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="58" y="128" class="svg-sign">−</text>
+
+      <!-- Divider -->
+      <line x1="368" y1="20" x2="368" y2="215" stroke="var(--border)" stroke-dasharray="4 4" />
+
+      <!-- Right: Signal-Flow Graph -->
+      <text x="520" y="24" text-anchor="middle" class="svg-sub">② 等效信号流图</text>
+      <circle cx="395" cy="105" r="4" class="svg-node" /><text x="395" y="125" text-anchor="middle" class="svg-label-italic">R</text>
+      <circle cx="445" cy="105" r="4" class="svg-node" />
+      <circle cx="515" cy="105" r="4" class="svg-node" />
+      <circle cx="585" cy="105" r="4" class="svg-node" />
+      <circle cx="645" cy="105" r="4" class="svg-node" /><text x="645" y="125" text-anchor="middle" class="svg-label-italic">C</text>
+
+      <line x1="399" y1="105" x2="440" y2="105" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)" />
+      <text x="420" y="96" text-anchor="middle" class="svg-label-accent">1</text>
+      <line x1="449" y1="105" x2="510" y2="105" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)" />
+      <text x="480" y="96" text-anchor="middle" class="svg-label-accent">G₁</text>
+      <line x1="519" y1="105" x2="580" y2="105" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)" />
+      <text x="550" y="96" text-anchor="middle" class="svg-label-accent">G₂</text>
+      <line x1="589" y1="105" x2="640" y2="105" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)" />
+      <text x="615" y="96" text-anchor="middle" class="svg-label-accent">1</text>
+
+      <!-- SFG G3 -->
+      <path d="M 397 101 Q 455 38 513 101" fill="none" stroke="var(--teal)" stroke-width="2" marker-end="url(#arrow-teal)" />
+      <text x="455" y="60" text-anchor="middle" class="svg-label-teal">G₃</text>
+      <!-- SFG -H1 -->
+      <path d="M 583 109 Q 550 155 517 109" fill="none" stroke="var(--warn)" stroke-width="2" marker-end="url(#arrow-warn)" />
+      <text x="550" y="148" text-anchor="middle" class="svg-label-warn">−H₁</text>
+      <!-- SFG -H2 -->
+      <path d="M 584 110 Q 515 205 446 110" fill="none" stroke="var(--warn)" stroke-width="2" marker-end="url(#arrow-warn)" />
+      <text x="515" y="185" text-anchor="middle" class="svg-label-warn">−H₂</text>`;
+    return wrapSvg("0 0 675 225", "Ex 03 方框图与等效信号流图", body);
+  }
+
+  // ---- 6. P06 Multi-loop Block Diagram ----
+  function p06_block_cross() {
+    const body = `
+      <line x1="25" y1="115" x2="65" y2="115" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="38" y="102" class="svg-label-italic">R(s)</text>
+      ${sumCircle(80, 115)}
+      <line x1="93" y1="115" x2="116" y2="115" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(118, 97, 46, 36, `<text x="141" y="120" text-anchor="middle" class="svg-label-italic">G₁</text>`)}
+      <line x1="164" y1="115" x2="188" y2="115" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${sumCircle(203, 115)}
+      <line x1="216" y1="115" x2="238" y2="115" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(240, 97, 46, 36, `<text x="263" y="120" text-anchor="middle" class="svg-label-italic">G₂</text>`)}
+      <line x1="286" y1="115" x2="310" y2="115" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${sumCircle(325, 115)}
+      <line x1="338" y1="115" x2="362" y2="115" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(364, 97, 46, 36, `<text x="387" y="120" text-anchor="middle" class="svg-label-italic">G₃</text>`)}
+      <line x1="410" y1="115" x2="452" y2="115" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(454, 97, 46, 36, `<text x="477" y="120" text-anchor="middle" class="svg-label-italic">G₄</text>`)}
+      <line x1="500" y1="115" x2="575" y2="115" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="558" y="102" class="svg-label-italic">Y(s)</text>
+
+      <!-- H2 top negative -->
+      <circle cx="432" cy="115" r="3" class="svg-dot" />
+      <polyline points="432,115 432,48 352,48" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(304, 31, 46, 34, `<text x="327" y="53" text-anchor="middle" class="svg-label-italic">H₂</text>`)}
+      <polyline points="304,48 203,48 203,100" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="190" y="88" class="svg-sign">−</text>
+
+      <!-- H1 middle positive -->
+      <circle cx="534" cy="115" r="3" class="svg-dot" />
+      <polyline points="534,115 534,172 454,172" fill="none" stroke="var(--warn)" stroke-width="2" marker-end="url(#arrow-warn)" />
+      ${blockBox(406, 155, 46, 34, `<text x="429" y="177" text-anchor="middle" class="svg-label-warn">H₁</text>`)}
+      <polyline points="406,172 325,172 325,130" fill="none" stroke="var(--warn)" stroke-width="2" marker-end="url(#arrow-warn)" />
+      <text x="311" y="146" class="svg-label-warn">+</text>
+
+      <!-- H3 bottom negative -->
+      <polyline points="534,172 534,222 332,222" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(284, 205, 46, 34, `<text x="307" y="227" text-anchor="middle" class="svg-label-italic">H₃</text>`)}
+      <polyline points="284,222 80,222 80,130" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="67" y="146" class="svg-sign">−</text>`;
+    return wrapSvg("0 0 600 255", "Ex 04 含正反馈的多回路方框图", body);
+  }
+
+  // ---- 7. P07 教材 2.12 ----
+  function p07_2_12() {
+    const body = `
+      <line x1="20" y1="112" x2="54" y2="112" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="32" y="99" class="svg-label-italic">R(s)</text>
+      ${sumCircle(69, 112)}
+      <line x1="82" y1="112" x2="106" y2="112" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${sumCircle(121, 112)}
+      <line x1="134" y1="112" x2="156" y2="112" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(158, 94, 46, 36, `<text x="181" y="117" text-anchor="middle" class="svg-label-italic">G₁</text>`)}
+      <line x1="204" y1="112" x2="226" y2="112" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${sumCircle(241, 112)}
+      <line x1="254" y1="112" x2="288" y2="112" class="svg-wire" marker-end="url(#arrow-main)" />
+      <circle cx="272" cy="112" r="3" class="svg-dot" /><text x="272" y="102" text-anchor="middle" class="svg-label-accent">x</text>
+      ${blockBox(290, 94, 46, 36, `<text x="313" y="117" text-anchor="middle" class="svg-label-italic">G₂</text>`)}
+      <line x1="336" y1="112" x2="374" y2="112" class="svg-wire" marker-end="url(#arrow-main)" />
+      <circle cx="355" cy="112" r="3" class="svg-dot" /><text x="355" y="102" text-anchor="middle" class="svg-label-accent">y</text>
+      ${blockBox(376, 94, 46, 36, `<text x="399" y="117" text-anchor="middle" class="svg-label-italic">G₃</text>`)}
+      <line x1="422" y1="112" x2="452" y2="112" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${sumCircle(467, 112)}
+      <line x1="480" y1="112" x2="545" y2="112" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="530" y="99" class="svg-label-italic">C(s)</text>
+
+      <!-- Feedforward G4 -->
+      <polyline points="272,112 272,46 346,46" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)" />
+      ${blockBox(348, 29, 46, 34, `<text x="371" y="51" text-anchor="middle" class="svg-label-accent">G₄</text>`)}
+      <polyline points="394,46 467,46 467,97" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)" />
+      <text x="478" y="88" class="svg-label-accent">+</text>
+
+      <!-- H1 from y to 2nd sum -->
+      <polyline points="355,112 355,192 262,192" fill="none" stroke="var(--teal)" stroke-width="2" marker-end="url(#arrow-teal)" />
+      ${blockBox(214, 175, 46, 34, `<text x="237" y="197" text-anchor="middle" class="svg-label-teal">H₁</text>`)}
+      <polyline points="214,192 121,192 121,127" fill="none" stroke="var(--teal)" stroke-width="2" marker-end="url(#arrow-teal)" />
+      <text x="109" y="140" class="svg-label-teal">−</text>
+
+      <!-- H2 from C to 3rd sum -->
+      <circle cx="504" cy="112" r="3" class="svg-dot" />
+      <polyline points="504,112 504,158 408,158" fill="none" stroke="var(--warn)" stroke-width="2" marker-end="url(#arrow-warn)" />
+      ${blockBox(360, 141, 46, 34, `<text x="383" y="163" text-anchor="middle" class="svg-label-warn">H₂</text>`)}
+      <polyline points="360,158 241,158 241,127" fill="none" stroke="var(--warn)" stroke-width="2" marker-end="url(#arrow-warn)" />
+      <text x="228" y="140" class="svg-label-warn">−</text>
+
+      <!-- Unity feedback -1 -->
+      <polyline points="504,158 504,234 69,234 69,127" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="56" y="140" class="svg-sign">−</text>`;
+    return wrapSvg("0 0 568 252", "教材 2.12 含前馈与三反馈方框图", body);
+  }
+
+  // ---- 8. P08 Braking ----
+  function p08_braking() {
+    const body = `
+      <line x1="40" y1="125" x2="86" y2="125" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="56" y="112" class="svg-label-italic">R(s)</text>
+      ${sumCircle(101, 125)}
+      <line x1="114" y1="125" x2="152" y2="125" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="132" y="114" class="svg-label-italic">e</text>
+      ${blockBox(154, 107, 50, 36, `<text x="179" y="130" text-anchor="middle" class="svg-label-italic">G₀</text>`)}
+      <line x1="204" y1="125" x2="245" y2="125" class="svg-wire" />
+      <circle cx="245" cy="125" r="3" class="svg-dot" />
+      <!-- Upper branch F1 -->
+      <polyline points="245,125 245,82 288,82" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)" />
+      ${blockBox(290, 64, 52, 36, `<text x="316" y="87" text-anchor="middle" class="svg-label-accent">G₁</text>`)}
+      <line x1="342" y1="82" x2="435" y2="82" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)" />
+      <text x="415" y="70" class="svg-label-accent">F₁(s)</text>
+      <circle cx="385" cy="82" r="3" fill="var(--accent)" />
+      <polyline points="385,82 385,34 290,34" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrow-accent)" />
+      ${blockBox(236, 17, 52, 34, `<text x="262" y="39" text-anchor="middle" class="svg-label-accent">H₁</text>`)}
+      <polyline points="236,34 101,34 101,110" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrow-accent)" />
+      <text x="114" y="98" class="svg-label-accent">−</text>
+      <!-- Lower branch F2 -->
+      <polyline points="245,125 245,168 288,168" fill="none" stroke="var(--teal)" stroke-width="2" marker-end="url(#arrow-teal)" />
+      ${blockBox(290, 150, 52, 36, `<text x="316" y="173" text-anchor="middle" class="svg-label-teal">G₂</text>`)}
+      <line x1="342" y1="168" x2="435" y2="168" stroke="var(--teal)" stroke-width="2" marker-end="url(#arrow-teal)" />
+      <text x="415" y="156" class="svg-label-teal">F₂(s)</text>
+      <circle cx="385" cy="168" r="3" fill="var(--teal)" />
+      <polyline points="385,168 385,216 290,216" fill="none" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#arrow-teal)" />
+      ${blockBox(236, 199, 52, 34, `<text x="262" y="221" text-anchor="middle" class="svg-label-teal">H₂</text>`)}
+      <polyline points="236,216 101,216 101,140" fill="none" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#arrow-teal)" />
+      <text x="114" y="156" class="svg-label-teal">−</text>`;
+    return wrapSvg("0 0 470 250", "教材 E2.5 汽车制动双输出控制系统框图", body);
+  }
+
+  // ---- 10. P10 2nd order block + exact step response ----
+  function stepCurvePath(zeta, wn, x0, y0, w, h, tMax, yMax) {
+    const pts = [];
+    const phi = Math.acos(zeta);
+    const wd = wn * Math.sqrt(1 - zeta * zeta);
+    const denom = Math.sqrt(1 - zeta * zeta);
+    for (let i = 0; i <= 120; i++) {
+      const t = (i / 120) * tMax;
+      const y = 1 - (Math.exp(-zeta * wn * t) / denom) * Math.sin(wd * t + phi);
+      const px = x0 + (t / tMax) * w;
+      const py = y0 + h - (y / yMax) * h;
+      pts.push(`${i === 0 ? "M" : "L"}${px.toFixed(1)},${py.toFixed(1)}`);
+    }
+    return pts.join(" ");
+  }
+
+  function p10_2nd_order() {
+    const x0 = 400, y0 = 36, cw = 250, ch = 154, tMax = 3.0, yMax = 1.5;
+    const yOne = y0 + ch - (1.0 / yMax) * ch;
+    const yBandTop = y0 + ch - (1.05 / yMax) * ch;
+    const yBandBot = y0 + ch - (0.95 / yMax) * ch;
+
+    const c03 = stepCurvePath(0.3, 4, x0, y0, cw, ch, tMax, yMax);
+    const c05 = stepCurvePath(0.5, 4, x0, y0, cw, ch, tMax, yMax);
+    const c08 = stepCurvePath(0.8, 4, x0, y0, cw, ch, tMax, yMax);
+
+    const body = `
+      <!-- Left: Block diagram -->
+      <text x="175" y="22" text-anchor="middle" class="svg-sub">① 测速反馈二阶系统框图</text>
+      <line x1="15" y1="88" x2="45" y2="88" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="26" y="76" class="svg-label-italic">R(s)</text>
+      ${sumCircle(60, 88)}
+      <line x1="73" y1="88" x2="96" y2="88" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${sumCircle(111, 88)}
+      <line x1="124" y1="88" x2="146" y2="88" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(148, 70, 44, 36, `<text x="170" y="93" text-anchor="middle" class="svg-label-italic">K₁</text>`)}
+      <line x1="192" y1="88" x2="216" y2="88" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(218, 66, 68, 44, `
+        <text x="252" y="83" text-anchor="middle" class="svg-small">1</text>
+        <line x1="227" y1="89" x2="277" y2="89" stroke="var(--svg-stroke)" stroke-width="1.4" />
+        <text x="252" y="103" text-anchor="middle" class="svg-small">s(s+2)</text>`)}
+      <line x1="286" y1="88" x2="342" y2="88" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="330" y="76" class="svg-label-italic">C(s)</text>
+      <circle cx="308" cy="88" r="3" class="svg-dot" />
+      <polyline points="308,88 308,144 238,144" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(182, 127, 54, 34, `<text x="209" y="149" text-anchor="middle" class="svg-label-italic">K₂s</text>`)}
+      <polyline points="182,144 111,144 111,103" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="99" y="116" class="svg-sign">−</text>
+      <polyline points="308,144 308,186 60,186 60,103" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="48" y="116" class="svg-sign">−</text>
+
+      <!-- Divider -->
+      <line x1="358" y1="18" x2="358" y2="215" stroke="var(--border)" stroke-dasharray="4 4" />
+
+      <!-- Right: Unit-step response -->
+      <text x="525" y="22" text-anchor="middle" class="svg-sub">② 单位阶跃响应 (ωₙ=4 rad/s)</text>
+      <rect x="${x0}" y="${yBandTop.toFixed(1)}" width="${cw}" height="${(yBandBot - yBandTop).toFixed(1)}" fill="var(--teal)" opacity="0.16" />
+      <line x1="${x0}" y1="${yOne.toFixed(1)}" x2="${x0 + cw}" y2="${yOne.toFixed(1)}" stroke="var(--muted)" stroke-dasharray="4 3" />
+      <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 + ch}" class="svg-axis" />
+      <line x1="${x0}" y1="${y0 + ch}" x2="${x0 + cw}" y2="${y0 + ch}" class="svg-axis" />
+      <path d="${c03}" fill="none" stroke="var(--warn)" stroke-width="1.8" />
+      <path d="${c05}" fill="none" stroke="var(--accent)" stroke-width="1.8" />
+      <path d="${c08}" fill="none" stroke="var(--teal)" stroke-width="2.4" />
+      <text x="${x0 - 6}" y="${yOne.toFixed(1)}" text-anchor="end" class="svg-tick">1.0</text>
+      <text x="${x0 - 6}" y="${y0 + ch + 4}" text-anchor="end" class="svg-tick">0</text>
+      <text x="${x0 + cw / 3}" y="${y0 + ch + 14}" text-anchor="middle" class="svg-tick">1s</text>
+      <text x="${x0 + (2 * cw) / 3}" y="${y0 + ch + 14}" text-anchor="middle" class="svg-tick">2s</text>
+      <text x="${x0 + cw}" y="${y0 + ch + 14}" text-anchor="middle" class="svg-tick">3s</text>
+      <text x="${x0 + cw - 4}" y="${y0 + 14}" text-anchor="end" class="svg-tick" fill="var(--warn)">ζ=0.3</text>
+      <text x="${x0 + cw - 4}" y="${y0 + 28}" text-anchor="end" class="svg-tick" fill="var(--accent)">ζ=0.5</text>
+      <text x="${x0 + cw - 4}" y="${y0 + 42}" text-anchor="end" class="svg-tick" fill="var(--teal)">ζ=0.8 (1.52%, Tₛ=0.94s)</text>`;
+    return wrapSvg("0 0 675 225", "Ex 06 测速内反馈框图及二阶系统阶跃响应曲线", body);
+  }
+
+  // ---- 12. P12 Unity Feedback ----
+  function p12_unity_fb() {
+    const body = `
+      <line x1="40" y1="62" x2="95" y2="62" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="56" y="50" class="svg-label-italic">R(s)</text>
+      ${sumCircle(110, 62)}
+      <line x1="123" y1="62" x2="164" y2="62" class="svg-wire" marker-end="url(#arrow-main)" />
+      ${blockBox(166, 36, 152, 52, `
+        <text x="242" y="55" text-anchor="middle" class="svg-label">50</text>
+        <line x1="184" y1="62" x2="300" y2="62" stroke="var(--svg-stroke)" stroke-width="1.4" />
+        <text x="242" y="79" text-anchor="middle" class="svg-small">s(s+2)(s+25)</text>`)}
+      <line x1="318" y1="62" x2="405" y2="62" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="385" y="50" class="svg-label-italic">Y(s)</text>
+      <circle cx="352" cy="62" r="3" class="svg-dot" />
+      <polyline points="352,62 352,118 110,118 110,77" fill="none" class="svg-wire" marker-end="url(#arrow-main)" />
+      <text x="97" y="92" class="svg-sign">−</text>`;
+    return wrapSvg("0 0 440 142", "作业 2 第 4 题单位负反馈系统框图", body);
+  }
+
+  // ---- 13. P13 Bode Plot G(s)=100/[(1+s)(1+0.01s)] ----
+  function p13_bode() {
+    const x0 = 64, w = 510;
+    const xMap = (wVal) => x0 + ((Math.log10(wVal) - (-2)) / 6) * w; // 10^-2 to 10^4
+
+    // Magnitude panel: y from 18 to 150 (range +50 dB to -90 dB)
+    const my0 = 18, mh = 132;
+    const yMag = (db) => my0 + ((50 - db) / 140) * mh;
+    const magExactPts = [];
+    for (let i = 0; i <= 160; i++) {
+      const logw = -2 + (i / 160) * 6;
+      const om = Math.pow(10, logw);
+      const db = 40 - 10 * Math.log10(1 + om * om) - 10 * Math.log10(1 + (0.01 * om) * (0.01 * om));
+      magExactPts.push(`${i === 0 ? "M" : "L"}${xMap(om).toFixed(1)},${yMag(db).toFixed(1)}`);
+    }
+    const magAsym = `M ${xMap(0.01).toFixed(1)},${yMag(40).toFixed(1)} L ${xMap(1).toFixed(1)},${yMag(40).toFixed(1)} L ${xMap(100).toFixed(1)},${yMag(0).toFixed(1)} L ${xMap(10000).toFixed(1)},${yMag(-80).toFixed(1)}`;
+
+    // Phase panel: y from 184 to 306 (0 deg to -180 deg)
+    const py0 = 184, ph = 114;
+    const yPh = (deg) => py0 + ((-deg) / 180) * ph;
+    const phExactPts = [];
+    for (let i = 0; i <= 160; i++) {
+      const logw = -2 + (i / 160) * 6;
+      const om = Math.pow(10, logw);
+      const deg = -(Math.atan(om) + Math.atan(0.01 * om)) * (180 / Math.PI);
+      phExactPts.push(`${i === 0 ? "M" : "L"}${xMap(om).toFixed(1)},${yPh(deg).toFixed(1)}`);
+    }
+    const phAsym = `M ${xMap(0.01).toFixed(1)},${yPh(0).toFixed(1)} L ${xMap(0.1).toFixed(1)},${yPh(0).toFixed(1)} L ${xMap(1000).toFixed(1)},${yPh(-180).toFixed(1)} L ${xMap(10000).toFixed(1)},${yPh(-180).toFixed(1)}`;
+
+    let grid = "";
+    [-2, -1, 0, 1, 2, 3, 4].forEach((exp) => {
+      const gx = xMap(Math.pow(10, exp)).toFixed(1);
+      grid += `<line x1="${gx}" y1="${my0}" x2="${gx}" y2="${my0 + mh}" class="svg-grid" />`;
+      grid += `<line x1="${gx}" y1="${py0}" x2="${gx}" y2="${py0 + ph}" class="svg-grid" />`;
+      grid += `<text x="${gx}" y="${py0 + ph + 16}" text-anchor="middle" class="svg-tick">10^${exp}</text>`;
+    });
+
+    const body = `
+      ${grid}
+      <!-- Mag axes -->
+      <line x1="${x0}" y1="${yMag(0).toFixed(1)}" x2="${x0 + w}" y2="${yMag(0).toFixed(1)}" class="svg-axis" />
+      <line x1="${x0}" y1="${my0}" x2="${x0}" y2="${my0 + mh}" class="svg-axis" />
+      <text x="${x0 - 8}" y="${yMag(40).toFixed(1)}" text-anchor="end" class="svg-tick">40 dB</text>
+      <text x="${x0 - 8}" y="${yMag(0).toFixed(1)}" text-anchor="end" class="svg-tick">0 dB</text>
+      <text x="${x0 - 8}" y="${yMag(-40).toFixed(1)}" text-anchor="end" class="svg-tick">−40</text>
+      <text x="${x0 - 8}" y="${yMag(-80).toFixed(1)}" text-anchor="end" class="svg-tick">−80</text>
+      <line x1="${xMap(1).toFixed(1)}" y1="${my0}" x2="${xMap(1).toFixed(1)}" y2="${py0 + ph}" stroke="var(--teal)" stroke-dasharray="3 3" opacity="0.7" />
+      <line x1="${xMap(100).toFixed(1)}" y1="${my0}" x2="${xMap(100).toFixed(1)}" y2="${py0 + ph}" stroke="var(--teal)" stroke-dasharray="3 3" opacity="0.7" />
+      <path d="${magExactPts.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.2" />
+      <path d="${magAsym}" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 4" />
+      <text x="${xMap(0.08).toFixed(1)}" y="${yMag(45).toFixed(1)}" class="svg-tick" fill="var(--warn)">0 dB/dec</text>
+      <text x="${xMap(8).toFixed(1)}" y="${yMag(30).toFixed(1)}" class="svg-tick" fill="var(--warn)">−20 dB/dec</text>
+      <text x="${xMap(350).toFixed(1)}" y="${yMag(-30).toFixed(1)}" class="svg-tick" fill="var(--warn)">−40 dB/dec</text>
+      <circle cx="${xMap(1).toFixed(1)}" cy="${yMag(40).toFixed(1)}" r="3.5" fill="var(--teal)" />
+      <circle cx="${xMap(100).toFixed(1)}" cy="${yMag(0).toFixed(1)}" r="3.5" fill="var(--teal)" />
+      <text x="${xMap(1).toFixed(1)}" y="${my0 + 10}" text-anchor="middle" class="svg-tick" fill="var(--teal)">ω₁=1</text>
+      <text x="${xMap(100).toFixed(1)}" y="${my0 + 10}" text-anchor="middle" class="svg-tick" fill="var(--teal)">ω₂=100</text>
+
+      <!-- Phase axes -->
+      <line x1="${x0}" y1="${py0}" x2="${x0 + w}" y2="${py0}" class="svg-axis" />
+      <line x1="${x0}" y1="${py0}" x2="${x0}" y2="${py0 + ph}" class="svg-axis" />
+      <line x1="${x0}" y1="${yPh(-90).toFixed(1)}" x2="${x0 + w}" y2="${yPh(-90).toFixed(1)}" class="svg-grid" />
+      <text x="${x0 - 8}" y="${yPh(0).toFixed(1) + 4}" text-anchor="end" class="svg-tick">0°</text>
+      <text x="${x0 - 8}" y="${yPh(-90).toFixed(1) + 4}" text-anchor="end" class="svg-tick">−90°</text>
+      <text x="${x0 - 8}" y="${yPh(-180).toFixed(1) + 4}" text-anchor="end" class="svg-tick">−180°</text>
+      <path d="${phExactPts.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.2" />
+      <path d="${phAsym}" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 4" />
+      <circle cx="${xMap(10).toFixed(1)}" cy="${yPh(-90).toFixed(1)}" r="3.5" fill="var(--accent)" />
+      <text x="${xMap(10).toFixed(1) + 8}" y="${yPh(-90).toFixed(1) - 6}" class="svg-tick">ω=10, −90°</text>
+      <text x="${x0 + w / 2}" y="${py0 + ph + 32}" text-anchor="middle" class="svg-tick">角频率 ω (rad/s) · 实线=精确曲线，虚线=渐近线</text>`;
+    return wrapSvg("0 0 610 342", "Ex 08 G(s)=100/[(1+s)(1+0.01s)] 的 Bode 图", body);
+  }
+
+  // ---- 14. P14 Inverse Bode ----
+  function p14_inv_bode() {
+    const x0 = 64, y0 = 26, w = 440, h = 165;
+    const xMap = (om) => x0 + ((Math.log10(om) - (-1)) / 3) * w; // 0.1 to 100
+    const yMap = (db) => y0 + ((50 - db) / 110) * h; // +50 to -60 dB
+    // L(w)=12.5/(w*max(1, 0.5w)) -> at 0.1: 20lg(125)=41.94 dB; at 2: 20lg(6.25)=15.92 dB; at 5: 0 dB; at 100: -52.04 dB
+    const p1 = `${xMap(0.1).toFixed(1)},${yMap(41.94).toFixed(1)}`;
+    const p2 = `${xMap(2).toFixed(1)},${yMap(15.92).toFixed(1)}`;
+    const p3 = `${xMap(5).toFixed(1)},${yMap(0).toFixed(1)}`;
+    const p4 = `${xMap(100).toFixed(1)},${yMap(-52.04).toFixed(1)}`;
+
+    let grid = "";
+    [-1, 0, 1, 2].forEach((exp) => {
+      const gx = xMap(Math.pow(10, exp)).toFixed(1);
+      grid += `<line x1="${gx}" y1="${y0}" x2="${gx}" y2="${y0 + h}" class="svg-grid" />`;
+      grid += `<text x="${gx}" y="${y0 + h + 16}" text-anchor="middle" class="svg-tick">10^${exp}</text>`;
+    });
+
+    const body = `
+      ${grid}
+      <line x1="${x0}" y1="${yMap(0).toFixed(1)}" x2="${x0 + w}" y2="${yMap(0).toFixed(1)}" class="svg-axis" />
+      <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 + h}" class="svg-axis" />
+      <text x="${x0 - 8}" y="${yMap(40).toFixed(1)}" text-anchor="end" class="svg-tick">40 dB</text>
+      <text x="${x0 - 8}" y="${yMap(20).toFixed(1)}" text-anchor="end" class="svg-tick">20</text>
+      <text x="${x0 - 8}" y="${yMap(0).toFixed(1)}" text-anchor="end" class="svg-tick">0 dB</text>
+      <text x="${x0 - 8}" y="${yMap(-40).toFixed(1)}" text-anchor="end" class="svg-tick">−40</text>
+      <polyline points="${p1} ${p2} ${p4}" fill="none" stroke="var(--accent)" stroke-width="2.8" />
+      <line x1="${xMap(2).toFixed(1)}" y1="${y0}" x2="${xMap(2).toFixed(1)}" y2="${y0 + h}" stroke="var(--muted)" stroke-dasharray="3 3" />
+      <circle cx="${xMap(2).toFixed(1)}" cy="${yMap(15.92).toFixed(1)}" r="4.5" fill="var(--warn)" />
+      <circle cx="${xMap(5).toFixed(1)}" cy="${yMap(0).toFixed(1)}" r="4.5" fill="var(--teal)" />
+      <text x="${xMap(0.42).toFixed(1)}" y="${yMap(33).toFixed(1)}" class="svg-label-accent">−20 dB/dec</text>
+      <text x="${xMap(2).toFixed(1) - 10}" y="${yMap(15.92).toFixed(1) + 18}" text-anchor="end" class="svg-label-warn">ω₁ = 2 rad/s</text>
+      <text x="${xMap(5).toFixed(1) + 8}" y="${yMap(0).toFixed(1) - 10}" class="svg-label-teal">0 dB 交点 ω = 5 rad/s</text>
+      <text x="${xMap(18).toFixed(1)}" y="${yMap(-20).toFixed(1)}" class="svg-label-accent">−40 dB/dec</text>
+      <text x="${x0 + w / 2}" y="${y0 + h + 32}" text-anchor="middle" class="svg-tick">角频率 ω (rad/s) · 对数幅频渐近线</text>`;
+    return wrapSvg("0 0 540 232", "Ex 09 由 Bode 渐近线反求传递函数原图", body);
+  }
+
+  // ---- 15. P15 Nyquist G(s)=10/[(s+1)(s+8)] ----
+  function p15_nyquist() {
+    // Re in [-1.25, 1.45], Im in [-0.8, 0.8]
+    const x0 = 56, y0 = 24, w = 480, h = 230;
+    const xMap = (re) => x0 + ((re - (-1.25)) / 2.7) * w;
+    const yMap = (im) => y0 + ((0.8 - im) / 1.6) * h;
+
+    const posPts = [];
+    const negPts = [];
+    for (let i = 0; i <= 220; i++) {
+      const om = i === 0 ? 0 : Math.pow(10, -2 + (i / 220) * 4.2);
+      const reD = 8 - om * om;
+      const imD = 9 * om;
+      const denom = reD * reD + imD * imD;
+      const re = (10 * reD) / denom;
+      const im = (-10 * imD) / denom;
+      posPts.push(`${i === 0 ? "M" : "L"}${xMap(re).toFixed(1)},${yMap(im).toFixed(1)}`);
+      negPts.push(`${i === 0 ? "M" : "L"}${xMap(re).toFixed(1)},${yMap(-im).toFixed(1)}`);
+    }
+
+    const body = `
+      <line x1="${x0}" y1="${yMap(0).toFixed(1)}" x2="${x0 + w}" y2="${yMap(0).toFixed(1)}" class="svg-axis" />
+      <line x1="${xMap(0).toFixed(1)}" y1="${y0}" x2="${xMap(0).toFixed(1)}" y2="${y0 + h}" class="svg-axis" />
+      <path d="${posPts.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.6" />
+      <path d="${negPts.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" />
+      <!-- Critical point (-1, j0) -->
+      <circle cx="${xMap(-1).toFixed(1)}" cy="${yMap(0).toFixed(1)}" r="4.5" fill="var(--warn)" />
+      <text x="${xMap(-1).toFixed(1)}" y="${yMap(0).toFixed(1) - 12}" text-anchor="middle" class="svg-label-warn">(−1, j0)</text>
+      <!-- Start point (1.25, 0) -->
+      <circle cx="${xMap(1.25).toFixed(1)}" cy="${yMap(0).toFixed(1)}" r="4" fill="var(--teal)" />
+      <text x="${xMap(1.25).toFixed(1) - 4}" y="${yMap(0).toFixed(1) - 12}" text-anchor="end" class="svg-label-teal">ω=0: (1.25, 0)</text>
+      <!-- Imag crossing (0, -0.393) -->
+      <circle cx="${xMap(0).toFixed(1)}" cy="${yMap(-0.3928).toFixed(1)}" r="4" fill="var(--accent)" />
+      <text x="${xMap(0).toFixed(1) - 8}" y="${yMap(-0.3928).toFixed(1) + 16}" text-anchor="end" class="svg-tick">−j0.393 (ω=√8)</text>
+      <!-- Origin -->
+      <circle cx="${xMap(0).toFixed(1)}" cy="${yMap(0).toFixed(1)}" r="3.5" class="svg-dot" />
+      <text x="${xMap(-0.18).toFixed(1)}" y="${yMap(0.16).toFixed(1)}" text-anchor="end" class="svg-tick">ω→∞ 趋原点 (∠−180°)</text>
+      <!-- Legend -->
+      <text x="${x0 + 10}" y="${y0 + 14}" class="svg-tick" fill="var(--accent)">实线: ω ≥ 0 ｜ 虚线: ω &lt; 0</text>
+      <text x="${x0 + w - 4}" y="${yMap(0).toFixed(1) + 14}" text-anchor="end" class="svg-tick">Re G(jω)</text>
+      <text x="${xMap(0).toFixed(1) + 8}" y="${y0 + 12}" class="svg-tick">Im G(jω)</text>`;
+    return wrapSvg("0 0 560 272", "Ex 10 G(s)=10/[(s+1)(s+8)] 的完整 Nyquist 曲线", body);
+  }
+
+  // ---- Syllabus Diagram: Phase/Gain Margin ----
+  function margin() {
+    const body = `
+      <line x1="60" y1="70" x2="430" y2="70" class="svg-axis" />
+      <line x1="60" y1="20" x2="60" y2="120" class="svg-axis" />
+      <path d="M 70 30 L 170 50 L 390 112" fill="none" stroke="var(--accent)" stroke-width="2.4" />
+      <line x1="242" y1="70" x2="242" y2="195" stroke="var(--teal)" stroke-dasharray="4 3" />
+      <line x1="335" y1="70" x2="335" y2="195" stroke="var(--warn)" stroke-dasharray="4 3" />
+      <circle cx="242" cy="70" r="4" fill="var(--teal)" />
+      <circle cx="335" cy="96" r="4" fill="var(--warn)" />
+      <text x="52" y="74" text-anchor="end" class="svg-tick">0 dB</text>
+      <text x="242" y="60" text-anchor="middle" class="svg-label-teal">ωc (|G|=1)</text>
+      <text x="335" y="60" text-anchor="middle" class="svg-label-warn">ωg (∠−180°)</text>
+      <line x1="335" y1="70" x2="335" y2="96" stroke="var(--warn)" stroke-width="2" />
+      <text x="344" y="88" class="svg-label-warn">20 lg h</text>
+      <!-- Phase -->
+      <line x1="60" y1="195" x2="430" y2="195" class="svg-axis" />
+      <line x1="60" y1="132" x2="60" y2="210" class="svg-axis" />
+      <text x="52" y="199" text-anchor="end" class="svg-tick">−180°</text>
+      <path d="M 70 144 Q 210 156 335 195 T 415 210" fill="none" stroke="var(--accent)" stroke-width="2.4" />
+      <line x1="242" y1="168" x2="242" y2="195" stroke="var(--teal)" stroke-width="2.4" />
+      <text x="234" y="185" text-anchor="end" class="svg-label-teal">γ &gt; 0</text>`;
+    return wrapSvg("0 0 470 225", "截止频率 ωc、相角裕度 γ 与幅值裕度 h 示意", body);
+  }
+
+  // ---- Syllabus Diagram: 2nd order s-plane poles ----
+  function step2nd() {
+    const body = `
+      <line x1="40" y1="115" x2="320" y2="115" class="svg-axis" />
+      <line x1="260" y1="20" x2="260" y2="210" class="svg-axis" />
+      <line x1="260" y1="115" x2="150" y2="45" stroke="var(--accent)" stroke-width="2" />
+      <line x1="260" y1="115" x2="150" y2="185" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" />
+      <line x1="150" y1="45" x2="150" y2="115" stroke="var(--muted)" stroke-dasharray="3 3" />
+      <text x="150" y="49" text-anchor="middle" class="svg-label-warn">✕</text>
+      <text x="150" y="190" text-anchor="middle" class="svg-label-warn">✕</text>
+      <text x="150" y="132" text-anchor="middle" class="svg-tick">−ζωₙ</text>
+      <text x="270" y="50" class="svg-tick">jωd = jωₙ√(1−ζ²)</text>
+      <text x="218" y="106" class="svg-label-teal">φ = arccos ζ</text>
+      <text x="196" y="68" class="svg-label-accent">ωₙ</text>
+      <text x="315" y="108" text-anchor="end" class="svg-tick">Re(s)</text>
+      <text x="268" y="26" class="svg-tick">Im(s)</text>`;
+    return wrapSvg("0 0 360 220", "欠阻尼二阶系统 s 平面极点几何关系", body);
+  }
+
+  const MAP = {
+    p01_rc,
+    p02_rlc,
+    p03_rc_parallel,
+    p04_rlc_mixed,
+    p05_mason,
+    p06_block_cross,
+    p07_2_12,
+    p08_braking,
+    p10_2nd_order,
+    p12_unity_fb,
+    p13_bode,
+    p14_inv_bode,
+    p15_nyquist,
+    margin,
+    step2nd
+  };
+
+  function render(id) {
+    const fn = MAP[id];
+    return fn ? fn() : "";
+  }
+
+  return { render, ids: Object.keys(MAP) };
+})();
+
+
+/* === app.js === */
+(function () {
+  "use strict";
+
+  const DATA = window.REVIEW_DATA || {};
+  const DIAGRAMS = window.REVIEW_DIAGRAMS || { render: () => "" };
+  const STORAGE_KEY = "control-exam-review-2026-v1";
+
+  const DEFAULT_STATE = {
+    theme: "light",
+    activeTab: "tab-plan",
+    planDone: {},
+    problemStatus: {}, // id -> "mastered" | "wrong"
+    biliDone: {},      // p -> true
+    vocabDone: {},     // id -> true
+    problemFilter: "all",
+    problemQuery: "",
+    biliFilter: "all",
+    vocabMode: "flash", // "flash" | "spell"
+    vocabCat: "all",
+    vocabIndex: 0
+  };
+
+  let state = loadState();
+  let cardFlipped = false;
+  let spellFeedback = "";
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(DEFAULT_STATE);
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(DEFAULT_STATE),
+        ...parsed,
+        planDone: parsed.planDone || {},
+        problemStatus: parsed.problemStatus || {},
+        biliDone: parsed.biliDone || {},
+        vocabDone: parsed.vocabDone || {}
+      };
+    } catch {
+      return structuredClone(DEFAULT_STATE);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage quota errors in restricted modes
+    }
+  }
+
+  function announce(msg) {
+    const live = document.getElementById("live-status");
+    if (live) {
+      live.textContent = "";
+      requestAnimationFrame(() => {
+        live.textContent = msg;
+      });
+    }
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // ---- Theme ----
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    const btn = document.getElementById("theme-toggle-btn");
+    if (btn) {
+      const isDark = state.theme === "dark";
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.textContent = isDark ? "浅色模式" : "深色模式";
+    }
+  }
+
+  // ---- KPI Strip ----
+  function updateKpis() {
+    const examDate = new Date((DATA.META?.examDate || "2026-12-16") + "T00:00:00");
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.ceil((examDate - today) / (1000 * 60 * 60 * 24));
+    const daysEl = document.getElementById("kpi-days");
+    if (daysEl) {
+      daysEl.textContent = diffDays > 0 ? `${diffDays} 天` : diffDays === 0 ? "就是今天" : "已结束";
+    }
+
+    const totalProbs = (DATA.PROBLEMS || []).length;
+    const masteredProbs = Object.values(state.problemStatus).filter((v) => v === "mastered").length;
+    const probEl = document.getElementById("kpi-problems");
+    if (probEl) probEl.textContent = `${masteredProbs} / ${totalProbs}`;
+
+    const mustEps = (DATA.BILIBILI?.episodes || []).filter((e) => e.tag === "must");
+    const doneMust = mustEps.filter((e) => state.biliDone[e.p]).length;
+    const biliEl = document.getElementById("kpi-bili");
+    if (biliEl) biliEl.textContent = `${doneMust} / ${mustEps.length}`;
+
+    const totalVocab = (DATA.VOCAB || []).length;
+    const doneVocab = Object.keys(state.vocabDone).filter((k) => state.vocabDone[k]).length;
+    const vocabEl = document.getElementById("kpi-vocab");
+    if (vocabEl) vocabEl.textContent = `${doneVocab} / ${totalVocab}`;
+  }
+
+  // ---- Tabs (with hidden="until-found", beforematch, keyboard & scroll fade fallback) ----
+  const tablist = document.getElementById("main-tablist");
+  const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+  const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+  const supportsBeforeMatch = "onbeforematch" in HTMLElement.prototype;
+
+  function selectTab(tabId, { focusTab = false, save = true } = {}) {
+    const targetTab = tabs.find((t) => t.id === tabId) || tabs[0];
+    tabs.forEach((tab) => {
+      const selected = tab === targetTab;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.toggleAttribute("focusgroupstart", selected);
+    });
+
+    panels.forEach((panel) => {
+      const isActive = panel.getAttribute("aria-labelledby") === targetTab.id;
+      if (isActive) {
+        panel.removeAttribute("hidden");
+        panel.setAttribute("tabindex", "0");
+      } else {
+        panel.setAttribute("hidden", supportsBeforeMatch ? "until-found" : "");
+        panel.removeAttribute("tabindex");
+      }
+    });
+
+    targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (focusTab) targetTab.focus();
+    if (save) {
+      state.activeTab = targetTab.id;
+      saveState();
+    }
+  }
+
+  function setupTabs() {
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => selectTab(tab.id));
+    });
+
+    tablist.addEventListener("keydown", (e) => {
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+      let nextIdx = null;
+      if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = tabs.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        selectTab(tabs[nextIdx].id, { focusTab: true });
+      }
+    });
+
+    document.getElementById("main-content").addEventListener("beforematch", (e) => {
+      const panel = e.target.closest('[role="tabpanel"]');
+      if (panel) {
+        const ownerId = panel.getAttribute("aria-labelledby");
+        if (ownerId) selectTab(ownerId);
+      }
+    });
+
+    if (!CSS.supports("animation-timeline", "scroll()")) {
+      const first = tabs[0];
+      const last = tabs[tabs.length - 1];
+      if (first && last) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach(({ target, intersectionRatio }) => {
+              tablist.classList.toggle(target === first ? "more-start" : "more-end", intersectionRatio < 1);
+            });
+          },
+          { root: tablist, threshold: 1, rootMargin: "1px" }
+        );
+        io.observe(first);
+        io.observe(last);
+      }
+    }
+  }
+
+  // ---- Render Plan Tab ----
+  function renderPlan() {
+    const mount = document.getElementById("plan-mount");
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const meta = DATA.META || {};
+    const slots = meta.upcomingSlots || [];
+
+    const slotsHtml = slots
+      .map(
+        (s) => `
+        <div class="card">
+          <div class="day-head">
+            <strong>${escHtml(s.label)}</strong>
+            <span class="badge badge-warn">待同步新课件</span>
+          </div>
+          <p class="muted-text">${escHtml(s.note)}</p>
+        </div>`
+      )
+      .join("");
+
+    const daysHtml = (DATA.PLAN_9D || [])
+      .map((d) => {
+        const isToday = d.date === todayStr;
+        const doneCnt = d.tasks.filter((t) => state.planDone[t.id]).length;
+        const tasksHtml = d.tasks
+          .map((t) => {
+            const checked = Boolean(state.planDone[t.id]);
+            const jumpLabel =
+              t.linkTab === "problems" ? "做对应原题" : t.linkTab === "bilibili" ? "看对应视频" : t.linkTab === "vocab" ? "刷词卡" : "看考纲";
+            return `
+            <li class="task-item ${checked ? "done" : ""}">
+              <label class="task-check-label">
+                <input type="checkbox" data-plan-task="${escHtml(t.id)}" ${checked ? "checked" : ""} />
+                <span class="task-text">${escHtml(t.text)}</span>
+              </label>
+              ${
+                t.linkTab !== "plan"
+                  ? `<button type="button" class="btn-outline jump-link-btn" data-jump-tab="${escHtml(t.linkTab)}" data-target-problem="${escHtml(t.targetProblem || "")}" data-target-p="${escHtml(t.targetP || "")}">${jumpLabel}</button>`
+                  : ""
+              }
+            </li>`;
+          })
+          .join("");
+
+        return `
+        <article class="card day-card ${isToday ? "is-today" : ""}">
+          <div class="day-head">
+            <div>
+              <span class="badge ${isToday ? "badge-accent" : "badge-muted"}">Day ${d.day} · ${escHtml(d.date)}${isToday ? "（今天）" : ""}</span>
+              <span class="badge badge-teal">${escHtml(d.tag)}</span>
+            </div>
+            <span class="muted-text">${doneCnt} / ${d.tasks.length} 已完成</span>
+          </div>
+          <h3>${escHtml(d.title)}</h3>
+          <p class="muted-text">${escHtml(d.summary)}</p>
+          <ul class="task-list">${tasksHtml}</ul>
+        </article>`;
+      })
+      .join("");
+
+    mount.innerHTML = `
+      <section class="banner-teal" aria-label="课程同步与增量预留说明">
+        <h2>12/16 期末决战 · 9 天冲刺节奏</h2>
+        <p class="muted-text">${escHtml(meta.syncSummary || "")}</p>
+      </section>
+      <div class="two-col">${slotsHtml}</div>
+      ${daysHtml}
+    `;
+  }
+
+  // ---- Render Syllabus Tab ----
+  function renderSyllabus() {
+    const mount = document.getElementById("syllabus-mount");
+    const syl = DATA.SYLLABUS || {};
+
+    const excludedHtml = (syl.excluded || [])
+      .map(
+        (ex) => `
+        <div class="${ex.status.includes("明确不考") ? "banner-danger" : "banner-warn"}">
+          <div class="day-head">
+            <strong>${escHtml(ex.chapter)}</strong>
+            <span class="badge ${ex.status.includes("明确不考") ? "badge-danger" : "badge-warn"}">${escHtml(ex.status)}</span>
+          </div>
+          <p class="muted-text">${escHtml(ex.reason)}</p>
+        </div>`
+      )
+      .join("");
+
+    const modulesHtml = (syl.modules || [])
+      .map((m) => {
+        const formulasHtml = m.formulas
+          .map(
+            (f) => `
+            <div class="formula-box">
+              <span class="formula-label">${escHtml(f.label)}</span>
+              <div class="formula-math">${escHtml(f.math)}</div>
+            </div>`
+          )
+          .join("");
+
+        const svgHtml = m.diagramId
+          ? `<figure class="diagram-figure">
+              <div class="diagram-head">
+                <figcaption class="muted-text">重点几何图解（点击放大）</figcaption>
+                <button type="button" class="btn-outline jump-link-btn" data-zoom-svg="${escHtml(m.diagramId)}" data-zoom-title="${escHtml(m.title)}">放大查看</button>
+              </div>
+              ${DIAGRAMS.render(m.diagramId)}
+            </figure>`
+          : "";
+
+        return `
+        <article class="card">
+          <div class="day-head">
+            <div>
+              <span class="badge badge-accent">${escHtml(m.badge)}</span>
+              <span class="badge badge-teal">${escHtml(m.weight)}</span>
+            </div>
+          </div>
+          <h3>${escHtml(m.title)}</h3>
+          <p><strong>物理本质：</strong>${escHtml(m.essence)}</p>
+          <div class="formula-list">${formulasHtml}</div>
+          ${svgHtml}
+          <p><strong>适用条件：</strong></p>
+          <ul class="bullet-list">${m.conditions.map((c) => `<li>${escHtml(c)}</li>`).join("")}</ul>
+          <p><strong>高频避坑红线：</strong></p>
+          <ul class="bullet-list">${m.pitfalls.map((p) => `<li>${escHtml(p)}</li>`).join("")}</ul>
+        </article>`;
+      })
+      .join("");
+
+    const ch6 = syl.chapter6Preview || { title: "", items: [] };
+    const ch6Html = `
+      <details class="disclosure">
+        <summary>${escHtml(ch6.title)}</summary>
+        <div class="disclosure-body">
+          <ul class="bullet-list">
+            ${ch6.items.map((it) => `<li><strong>${escHtml(it.name)}：</strong>${escHtml(it.desc)}</li>`).join("")}
+          </ul>
+        </div>
+      </details>`;
+
+    mount.innerHTML = `
+      <section class="banner-warn" aria-label="提纲勘误提示">
+        <h2>${escHtml(syl.errataNote?.title || "")}</h2>
+        <p>${escHtml(syl.errataNote?.body || "")}</p>
+      </section>
+      <div class="two-col">${excludedHtml}</div>
+      ${modulesHtml}
+      ${ch6Html}
+    `;
+  }
+
+  // ---- Render Problems Tab ----
+  function getFilteredProblems() {
+    const q = state.problemQuery.trim().toLowerCase();
+    return (DATA.PROBLEMS || []).filter((p) => {
+      if (state.problemFilter === "high" && p.priority !== "重中之重") return false;
+      if (state.problemFilter === "todo" && state.problemStatus[p.id] === "mastered") return false;
+      if (["建模", "化简", "时域", "频域"].includes(state.problemFilter) && p.module !== state.problemFilter) return false;
+      if (!q) return true;
+      const hay = `${p.id} ${p.code} ${p.titleZh} ${p.promptEn} ${p.promptZh} ${p.source}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderProblems() {
+    const mount = document.getElementById("problems-mount");
+    const list = getFilteredProblems();
+
+    const filterBtns = [
+      ["all", "全部 (15)"],
+      ["建模", "建模 (4)"],
+      ["化简", "化简 (4)"],
+      ["时域", "时域 (4)"],
+      ["频域", "频域 (3)"],
+      ["high", "重中之重"],
+      ["todo", "未掌握/错题"]
+    ]
+      .map(
+        ([key, label]) =>
+          `<button type="button" class="chip-btn" data-prob-filter="${key}" aria-pressed="${String(state.problemFilter === key)}">${label}</button>`
+      )
+      .join("");
+
+    const cardsHtml = list.length
+      ? list
+          .map((p) => {
+            const st = state.problemStatus[p.id] || "";
+            const svgHtml = p.diagramId
+              ? `<figure class="diagram-figure">
+                  <div class="diagram-head">
+                    <figcaption class="muted-text">${escHtml(p.code)} 矢量图解</figcaption>
+                    <button type="button" class="btn-outline jump-link-btn" data-zoom-svg="${escHtml(p.diagramId)}" data-zoom-title="${escHtml(p.code + " · " + p.titleZh)}">放大查看</button>
+                  </div>
+                  ${DIAGRAMS.render(p.diagramId)}
+                </figure>`
+              : "";
+
+            const biliBtns = (p.relatedBilibili || [])
+              .map(
+                (epNum) =>
+                  `<a class="btn-outline jump-link-btn" href="https://www.bilibili.com/video/BV1x6qLYHEso/?p=${epNum}" target="_blank" rel="noopener noreferrer">B站 P${epNum}</a>`
+              )
+              .join("");
+
+            return `
+            <article class="card problem-card" id="prob-${escHtml(p.id)}">
+              <div class="problem-head">
+                <div>
+                  <div class="problem-meta">
+                    <span class="badge badge-accent">${escHtml(p.id)} · ${escHtml(p.code)}</span>
+                    <span class="badge badge-muted">${escHtml(p.module)}</span>
+                    <span class="badge ${p.priority === "重中之重" ? "badge-danger" : "badge-teal"}">${escHtml(p.priority)}</span>
+                    <span class="badge badge-muted">${escHtml(p.source)}</span>
+                  </div>
+                  <h3>${escHtml(p.titleZh)}</h3>
+                </div>
+                <div class="problem-actions">
+                  <button type="button" class="chip-btn" data-mark-prob="${escHtml(p.id)}" data-mark-val="mastered" aria-pressed="${String(st === "mastered")}">
+                    ${st === "mastered" ? "✓ 已掌握" : "标记掌握"}
+                  </button>
+                  <button type="button" class="chip-btn" data-mark-prob="${escHtml(p.id)}" data-mark-val="wrong" aria-pressed="${String(st === "wrong")}">
+                    ${st === "wrong" ? "★ 已入错题" : "加入错题"}
+                  </button>
+                  ${biliBtns}
+                </div>
+              </div>
+
+              <p class="prompt-en" lang="en">${escHtml(p.promptEn)}</p>
+              <p class="prompt-zh">${escHtml(p.promptZh)}</p>
+
+              ${svgHtml}
+
+              <details class="disclosure">
+                <summary>思路提示（先自己想 30 秒）</summary>
+                <div class="disclosure-body"><p>${escHtml(p.hint)}</p></div>
+              </details>
+
+              <details class="disclosure prob-solution-details">
+                <summary>完整分步推导与最终答案</summary>
+                <div class="disclosure-body">
+                  <ol class="bullet-list">
+                    ${p.steps.map((s) => `<li>${escHtml(s)}</li>`).join("")}
+                  </ol>
+                  <div class="answer-banner">最终答案：${escHtml(p.finalAnswer)}</div>
+                  <p class="muted-text"><strong>避坑点：</strong>${escHtml(p.pitfalls)}</p>
+                </div>
+              </details>
+            </article>`;
+          })
+          .join("")
+      : `<div class="card"><p class="muted-text">没有符合当前筛选条件的原题，请清空关键词或切换分类。</p></div>`;
+
+    mount.innerHTML = `
+      <div class="card">
+        <div class="toolbar">
+          <div class="filter-row" role="group" aria-label="按模块筛选原题">${filterBtns}</div>
+          <button type="button" class="btn-outline jump-link-btn" id="toggle-all-solutions-btn" aria-expanded="false">展开全部解答</button>
+        </div>
+        <search class="search-box" style="margin-top:10px;">
+          <label for="problem-search" class="visually-hidden">搜索题目关键词</label>
+          <input type="search" id="problem-search" value="${escHtml(state.problemQuery)}" placeholder="搜索题目关键词（如 RLC、Mason、Routh、Bode、Nyquist、t²）…" />
+        </search>
+      </div>
+      ${cardsHtml}
+    `;
+  }
+
+  // ---- Render Bilibili Tab ----
+  function renderBilibili() {
+    const mount = document.getElementById("bilibili-mount");
+    const b = DATA.BILIBILI || {};
+    const eps = b.episodes || [];
+
+    const filtered = eps.filter((ep) => {
+      if (state.biliFilter === "all") return true;
+      return ep.tag === state.biliFilter;
+    });
+
+    const mustCount = eps.filter((e) => e.tag === "must").length;
+    const optCount = eps.filter((e) => e.tag === "optional").length;
+    const skipCount = eps.filter((e) => e.tag === "skip").length;
+
+    const filterBtns = [
+      ["all", `全部 (${eps.length}P)`],
+      ["must", `必看 (${mustCount}P)`],
+      ["optional", `选看 (${optCount}P)`],
+      ["skip", `跳过省2h+ (${skipCount}P)`]
+    ]
+      .map(
+        ([k, lbl]) =>
+          `<button type="button" class="chip-btn" data-bili-filter="${k}" aria-pressed="${String(state.biliFilter === k)}">${lbl}</button>`
+      )
+      .join("");
+
+    const rowsHtml = filtered
+      .map((ep) => {
+        const checked = Boolean(state.biliDone[ep.p]);
+        const tagMap = {
+          must: ["badge-teal", "必看"],
+          optional: ["badge-warn", "选看"],
+          skip: ["badge-danger", "可跳过"]
+        };
+        const [badgeCls, badgeTxt] = tagMap[ep.tag] || ["badge-muted", ep.tag];
+        const probLinks = (ep.problemRefs || [])
+          .map(
+            (pid) =>
+              `<button type="button" class="btn-outline jump-link-btn" data-jump-tab="problems" data-target-problem="${escHtml(pid)}">${escHtml(pid)}</button>`
+          )
+          .join("");
+
+        return `
+        <div class="bili-item ${ep.tag === "skip" ? "is-skip" : ""}">
+          <div class="bili-left">
+            <input type="checkbox" id="bili-p-${ep.p}" data-bili-check="${ep.p}" ${checked ? "checked" : ""} aria-label="打卡 P${ep.p} ${escHtml(ep.title)}" />
+            <div>
+              <div class="problem-meta">
+                <span class="badge badge-muted">P${ep.p} · ${escHtml(ep.chapter)}</span>
+                <span class="badge ${badgeCls}">${badgeTxt}</span>
+                <span class="badge badge-muted">${escHtml(ep.duration)}</span>
+              </div>
+              <label for="bili-p-${ep.p}"><strong>${escHtml(ep.title)}</strong></label>
+              <p class="muted-text">${escHtml(ep.reason)}</p>
+            </div>
+          </div>
+          <div class="bili-actions">
+            ${probLinks}
+            <a class="btn-primary jump-link-btn" href="https://www.bilibili.com/video/BV1x6qLYHEso/?p=${ep.p}" target="_blank" rel="noopener noreferrer">打开 B站 P${ep.p}</a>
+          </div>
+        </div>`;
+      })
+      .join("");
+
+    mount.innerHTML = `
+      <section class="banner-warn" aria-label="B站与本校考试盲区对照">
+        <h2>UP 主「${escHtml(b.upName || "")}」匹配度与 3 大必补盲区</h2>
+        <ul class="bullet-list">
+          ${(b.blindSpots || []).map((x) => `<li>${escHtml(x)}</li>`).join("")}
+        </ul>
+        <div class="sync-actions" style="margin-top:8px;">
+          <a class="btn-outline jump-link-btn" href="${escHtml(b.mainVideoUrl || "#")}" target="_blank" rel="noopener noreferrer">打开主课程视频</a>
+          <a class="btn-outline jump-link-btn" href="${escHtml(b.seasonUrl || "#")}" target="_blank" rel="noopener noreferrer">合集·期末速成系列</a>
+        </div>
+      </section>
+      <div class="card">
+        <div class="filter-row" role="group" aria-label="按推荐程度筛选 B 站分P">${filterBtns}</div>
+      </div>
+      <div class="panel-inner">${rowsHtml}</div>
+    `;
+  }
+
+  // ---- Render Vocab Tab ----
+  function getFilteredVocab() {
+    const list = DATA.VOCAB || [];
+    if (state.vocabCat === "all") return list;
+    return list.filter((v) => v.category === state.vocabCat);
+  }
+
+  function renderVocab() {
+    const mount = document.getElementById("vocab-mount");
+    const all = DATA.VOCAB || [];
+    const cats = ["all", ...Array.from(new Set(all.map((v) => v.category)))];
+    const list = getFilteredVocab();
+    if (state.vocabIndex >= list.length) state.vocabIndex = 0;
+    const cur = list[state.vocabIndex] || all[0];
+    const isMastered = cur ? Boolean(state.vocabDone[cur.id]) : false;
+
+    const catBtns = cats
+      .map(
+        (c) =>
+          `<button type="button" class="chip-btn" data-vocab-cat="${escHtml(c)}" aria-pressed="${String(state.vocabCat === c)}">${c === "all" ? `全部 (${all.length})` : escHtml(c)}</button>`
+      )
+      .join("");
+
+    const modeBtns = `
+      <button type="button" class="chip-btn" data-vocab-mode="flash" aria-pressed="${String(state.vocabMode === "flash")}">中↔英翻转闪卡</button>
+      <button type="button" class="chip-btn" data-vocab-mode="spell" aria-pressed="${String(state.vocabMode === "spell")}">英文拼写自测</button>
+    `;
+
+    let stageHtml = "";
+    if (cur && state.vocabMode === "flash") {
+      stageHtml = `
+        <div class="flashcard-stage">
+          <div class="problem-meta" style="justify-content:center;">
+            <span class="badge badge-accent">${state.vocabIndex + 1} / ${list.length}</span>
+            <span class="badge badge-muted">${escHtml(cur.category)}</span>
+            ${isMastered ? `<span class="badge badge-teal">✓ 已掌握</span>` : ""}
+          </div>
+          <button type="button" class="flashcard-btn" id="flip-card-btn" aria-pressed="${String(cardFlipped)}">
+            <span class="muted-text">${cardFlipped ? "英文标准术语（点击翻回中文）" : "中文核心词（点击查看英文）"}</span>
+            <span class="flashcard-main" lang="${cardFlipped ? "en" : "zh-CN"}">${escHtml(cardFlipped ? cur.en : cur.zh)}</span>
+            <span class="muted-text">${cardFlipped ? escHtml(cur.note) : "提示：ISEC 试卷常见词"}</span>
+          </button>
+          <div class="sync-actions" style="justify-content:center; margin-top:14px;">
+            <button type="button" class="btn-outline" id="vocab-prev-btn">上一词</button>
+            <button type="button" class="btn-primary" id="vocab-master-btn">${isMastered ? "取消掌握" : "标记已掌握"}</button>
+            <button type="button" class="btn-outline" id="vocab-next-btn">下一词</button>
+          </div>
+        </div>`;
+    } else if (cur) {
+      stageHtml = `
+        <div class="flashcard-stage">
+          <div class="problem-meta" style="justify-content:center;">
+            <span class="badge badge-accent">${state.vocabIndex + 1} / ${list.length}</span>
+            <span class="badge badge-muted">${escHtml(cur.category)}</span>
+          </div>
+          <p class="flashcard-main">${escHtml(cur.zh)}</p>
+          <p class="muted-text">${escHtml(cur.note)}</p>
+          <form class="spell-form" id="spell-check-form">
+            <label for="spell-input" class="visually-hidden">输入对应的英文术语</label>
+            <input type="text" id="spell-input" lang="en" autocomplete="off" placeholder="输入对应的英文术语（不区分大小写）" />
+            <button type="submit" class="btn-primary">提交检查</button>
+          </form>
+          ${spellFeedback ? `<p style="margin-top:10px; font-weight:700;">${escHtml(spellFeedback)}</p>` : ""}
+          <div class="sync-actions" style="justify-content:center; margin-top:12px;">
+            <button type="button" class="btn-outline" id="vocab-prev-btn">上一词</button>
+            <button type="button" class="btn-outline" id="vocab-next-btn">下一词</button>
+          </div>
+        </div>`;
+    }
+
+    const tableRows = list
+      .map(
+        (v) => `
+        <tr>
+          <td>${escHtml(v.category)}</td>
+          <td><strong>${escHtml(v.zh)}</strong></td>
+          <td lang="en"><code>${escHtml(v.en)}</code></td>
+          <td class="muted-text">${escHtml(v.note)}</td>
+          <td>
+            <button type="button" class="chip-btn" data-toggle-vocab="${escHtml(v.id)}" aria-pressed="${String(Boolean(state.vocabDone[v.id]))}">
+              ${state.vocabDone[v.id] ? "✓ 已掌握" : "未掌握"}
+            </button>
+          </td>
+        </tr>`
+      )
+      .join("");
+
+    mount.innerHTML = `
+      <div class="card">
+        <div class="toolbar">
+          <div class="filter-row" role="group" aria-label="练习模式切换">${modeBtns}</div>
+        </div>
+        <div class="filter-row" role="group" aria-label="按模块筛选术语" style="margin-top:10px;">${catBtns}</div>
+      </div>
+      <div class="card">${stageHtml}</div>
+      <div class="card vocab-table-wrap">
+        <h3>期末复习提纲全部 ${all.length} 组中英词汇速查表</h3>
+        <table class="vocab-table">
+          <caption>ISEC 自动控制原理中英核心术语对照表</caption>
+          <thead>
+            <tr>
+              <th scope="col">分类</th>
+              <th scope="col">中文</th>
+              <th scope="col">英文</th>
+              <th scope="col">考点说明</th>
+              <th scope="col">状态</th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  // ---- Render All & Event Delegation ----
+  function renderAll() {
+    applyTheme();
+    updateKpis();
+    renderPlan();
+    renderSyllabus();
+    renderProblems();
+    renderBilibili();
+    renderVocab();
+  }
+
+  function jumpToTarget(tabKey, probId) {
+    const tabId = `tab-${tabKey}`;
+    selectTab(tabId);
+    if (tabKey === "problems" && probId) {
+      if (state.problemFilter !== "all" || state.problemQuery) {
+        state.problemFilter = "all";
+        state.problemQuery = "";
+        renderProblems();
+      }
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`prob-${probId}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const target = e.target.closest("button");
+    if (!target) return;
+
+    if (target.id === "theme-toggle-btn") {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+      return;
+    }
+
+    if (target.id === "open-sync-btn") {
+      document.getElementById("sync-dialog").showModal();
+      return;
+    }
+
+    if (target.dataset.zoomSvg) {
+      const dlg = document.getElementById("svg-dialog");
+      document.getElementById("svg-dialog-title").textContent = target.dataset.zoomTitle || "图形放大查看";
+      document.getElementById("svg-dialog-body").innerHTML = DIAGRAMS.render(target.dataset.zoomSvg);
+      dlg.showModal();
+      return;
+    }
+
+    if (target.dataset.jumpTab) {
+      jumpToTarget(target.dataset.jumpTab, target.dataset.targetProblem);
+      return;
+    }
+
+    if (target.dataset.probFilter) {
+      state.problemFilter = target.dataset.probFilter;
+      saveState();
+      renderProblems();
+      return;
+    }
+
+    if (target.id === "toggle-all-solutions-btn") {
+      const expanded = target.getAttribute("aria-expanded") !== "true";
+      document.querySelectorAll(".prob-solution-details").forEach((d) => {
+        d.open = expanded;
+      });
+      target.setAttribute("aria-expanded", String(expanded));
+      target.textContent = expanded ? "收起全部解答" : "展开全部解答";
+      return;
+    }
+
+    if (target.dataset.markProb) {
+      const pid = target.dataset.markProb;
+      const val = target.dataset.markVal;
+      state.problemStatus[pid] = state.problemStatus[pid] === val ? "" : val;
+      saveState();
+      updateKpis();
+      renderProblems();
+      announce(`已更新 ${pid} 状态`);
+      return;
+    }
+
+    if (target.dataset.biliFilter) {
+      state.biliFilter = target.dataset.biliFilter;
+      saveState();
+      renderBilibili();
+      return;
+    }
+
+    if (target.dataset.vocabCat) {
+      state.vocabCat = target.dataset.vocabCat;
+      state.vocabIndex = 0;
+      cardFlipped = false;
+      spellFeedback = "";
+      saveState();
+      renderVocab();
+      return;
+    }
+
+    if (target.dataset.vocabMode) {
+      state.vocabMode = target.dataset.vocabMode;
+      cardFlipped = false;
+      spellFeedback = "";
+      saveState();
+      renderVocab();
+      return;
+    }
+
+    if (target.id === "flip-card-btn") {
+      cardFlipped = !cardFlipped;
+      renderVocab();
+      return;
+    }
+
+    if (target.id === "vocab-prev-btn") {
+      const list = getFilteredVocab();
+      state.vocabIndex = (state.vocabIndex - 1 + list.length) % list.length;
+      cardFlipped = false;
+      spellFeedback = "";
+      renderVocab();
+      return;
+    }
+
+    if (target.id === "vocab-next-btn") {
+      const list = getFilteredVocab();
+      state.vocabIndex = (state.vocabIndex + 1) % list.length;
+      cardFlipped = false;
+      spellFeedback = "";
+      renderVocab();
+      return;
+    }
+
+    if (target.id === "vocab-master-btn") {
+      const list = getFilteredVocab();
+      const cur = list[state.vocabIndex];
+      if (cur) {
+        state.vocabDone[cur.id] = !state.vocabDone[cur.id];
+        saveState();
+        updateKpis();
+        renderVocab();
+      }
+      return;
+    }
+
+    if (target.dataset.toggleVocab) {
+      const vid = target.dataset.toggleVocab;
+      state.vocabDone[vid] = !state.vocabDone[vid];
+      saveState();
+      updateKpis();
+      renderVocab();
+      return;
+    }
+
+    // Sync actions
+    if (target.id === "export-json-btn") {
+      const jsonStr = JSON.stringify(state, null, 2);
+      document.getElementById("import-json-input").value = jsonStr;
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(jsonStr).then(
+          () => announce("已复制进度 JSON 到剪贴板"),
+          () => announce("已填充到下方文本框，请手动全选复制")
+        );
+      }
+      return;
+    }
+
+    if (target.id === "download-json-btn") {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `control_review_progress_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      return;
+    }
+
+    if (target.id === "import-json-btn") {
+      try {
+        const parsed = JSON.parse(document.getElementById("import-json-input").value);
+        state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+        saveState();
+        renderAll();
+        selectTab(state.activeTab);
+        document.getElementById("sync-dialog").close();
+        announce("进度导入成功");
+      } catch {
+        announce("JSON 格式有误，请检查后重试");
+      }
+      return;
+    }
+
+    if (target.id === "reset-progress-btn") {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      renderAll();
+      selectTab(state.activeTab);
+      document.getElementById("sync-dialog").close();
+      announce("已重置全部学习进度");
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    const el = e.target;
+    if (el.dataset?.planTask) {
+      state.planDone[el.dataset.planTask] = el.checked;
+      saveState();
+      renderPlan();
+      return;
+    }
+    if (el.dataset?.biliCheck) {
+      state.biliDone[el.dataset.biliCheck] = el.checked;
+      saveState();
+      updateKpis();
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target.id === "problem-search") {
+      state.problemQuery = e.target.value;
+      const pos = e.target.selectionStart;
+      renderProblems();
+      const input = document.getElementById("problem-search");
+      if (input) {
+        input.focus();
+        input.setSelectionRange(pos, pos);
+      }
+    }
+  });
+
+  document.addEventListener("submit", (e) => {
+    if (e.target.id === "spell-check-form") {
+      e.preventDefault();
+      const list = getFilteredVocab();
+      const cur = list[state.vocabIndex];
+      const val = (document.getElementById("spell-input")?.value || "").trim();
+      if (!cur) return;
+      const norm = (s) => s.toLowerCase().replace(/\s+/g, " ").trim();
+      if (norm(val) === norm(cur.en)) {
+        state.vocabDone[cur.id] = true;
+        saveState();
+        updateKpis();
+        spellFeedback = `✓ 拼写正确：${cur.en}`;
+      } else {
+        spellFeedback = `✗ 你的输入「${val || "空"}」，标准拼写为：${cur.en}`;
+      }
+      renderVocab();
+    }
+  });
+
+  // Init
+  setupTabs();
+  renderAll();
+  selectTab(state.activeTab, { save: false });
+})();
+
+</script>
+</body>
+</html>

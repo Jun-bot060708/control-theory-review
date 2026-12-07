@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自动控制原理 · 期末冲刺复习站（12/16 考纲版）</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">跳至主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-top">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">AC</div>
+        <div>
+          <h1 id="site-title">自动控制原理 · 期末冲刺复习站</h1>
+          <p class="brand-sub" id="site-subtitle">24电气 ISEC 双语考纲版 · 12/16 期末决战 9 天计划</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-outline" id="open-sync-btn">同步进度</button>
+        <button type="button" class="btn-outline" id="theme-toggle-btn" aria-pressed="false">深色模式</button>
+      </div>
+    </div>
+
+    <div class="container kpi-strip" id="kpi-strip" aria-label="复习进度总览">
+      <div class="kpi-card kpi-countdown">
+        <span class="kpi-label">距离 12/16 考试</span>
+        <strong class="kpi-value" id="kpi-days">-- 天</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">原题掌握</span>
+        <strong class="kpi-value" id="kpi-problems">0 / 15</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">B站必看打卡</span>
+        <strong class="kpi-value" id="kpi-bili">0 / 25</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">36 词掌握</span>
+        <strong class="kpi-value" id="kpi-vocab">0 / 36</strong>
+      </div>
+    </div>
+
+    <nav class="container nav-wrap" aria-label="复习栏目导航">
+      <div class="tablist scroller" id="main-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="复习栏目">
+        <button type="button" role="tab" id="tab-plan" aria-selected="true" focusgroupstart>9天冲刺计划</button>
+        <button type="button" role="tab" id="tab-syllabus" aria-selected="false">考纲与公式</button>
+        <button type="button" role="tab" id="tab-problems" aria-selected="false">15道原题库</button>
+        <button type="button" role="tab" id="tab-bilibili" aria-selected="false">B站39P匹配</button>
+        <button type="button" role="tab" id="tab-vocab" aria-selected="false">36词闪卡</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="container main-shell">
+    <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Panel 1: 9-day Sprint Plan -->
+    <div role="tabpanel" id="panel-plan" aria-labelledby="tab-plan" tabindex="0">
+      <div class="panel-inner" id="plan-mount"></div>
+    </div>
+
+    <!-- Panel 2: Syllabus & Formulas -->
+    <div role="tabpanel" id="panel-syllabus" aria-labelledby="tab-syllabus" hidden="until-found">
+      <div class="panel-inner" id="syllabus-mount"></div>
+    </div>
+
+    <!-- Panel 3: 15 Problems -->
+    <div role="tabpanel" id="panel-problems" aria-labelledby="tab-problems" hidden="until-found">
+      <div class="panel-inner" id="problems-mount"></div>
+    </div>
+
+    <!-- Panel 4: Bilibili 39P Matching -->
+    <div role="tabpanel" id="panel-bilibili" aria-labelledby="tab-bilibili" hidden="until-found">
+      <div class="panel-inner" id="bilibili-mount"></div>
+    </div>
+
+    <!-- Panel 5: 36 Vocab Flashcards -->
+    <div role="tabpanel" id="panel-vocab" aria-labelledby="tab-vocab" hidden="until-found">
+      <div class="panel-inner" id="vocab-mount"></div>
+    </div>
+  </main>
+
+  <footer class="container site-footer">
+    <p id="footer-sync-info">已同步 16 份核心课程文件 · 预留最后 2 节课增量更新位</p>
+  </footer>
+
+  <!-- Native Dialog: SVG Zoom Modal -->
+  <dialog id="svg-dialog" class="modal-dialog" closedby="any" aria-labelledby="svg-dialog-title">
+    <div class="dialog-header">
+      <h2 id="svg-dialog-title">图形放大查看</h2>
+      <form method="dialog">
+        <button type="submit" class="btn-outline" value="close">关闭</button>
+      </form>
+    </div>
+    <div class="dialog-body" id="svg-dialog-body"></div>
+  </dialog>
+
+  <!-- Native Dialog: JSON Progress Sync -->
+  <dialog id="sync-dialog" class="modal-dialog" closedby="any" aria-labelledby="sync-dialog-title">
+    <div class="dialog-header">
+      <h2 id="sync-dialog-title">复习进度备份与跨设备同步</h2>
+      <form method="dialog">
+        <button type="submit" class="btn-outline" value="close">关闭</button>
+      </form>
+    </div>
+    <div class="dialog-body sync-body">
+      <p class="muted-text">进度自动保存在当前浏览器的本地存储中。如需换手机/电脑续学，可导出 JSON 粘贴导入。</p>
+      <div class="sync-actions">
+        <button type="button" class="btn-primary" id="export-json-btn">复制进度 JSON</button>
+        <button type="button" class="btn-outline" id="download-json-btn">下载 JSON 文件</button>
+        <button type="button" class="btn-danger" id="reset-progress-btn">重置所有进度</button>
+      </div>
+      <label for="import-json-input" class="field-label">粘贴 JSON 恢复进度：</label>
+      <textarea id="import-json-input" rows="5" placeholder='{"planDone":{}, "problemStatus":{}, ...}'></textarea>
+      <div class="sync-actions">
+        <button type="button" class="btn-primary" id="import-json-btn">导入并覆盖进度</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="data/meta.js"></script>
+  <script src="data/syllabus.js"></script>
+  <script src="data/problems.js"></script>
+  <script src="data/bilibili.js"></script>
+  <script src="data/vocab.js"></script>
+  <script src="data/plan9d.js"></script>
+  <script src="diagrams.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
